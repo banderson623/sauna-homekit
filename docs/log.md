@@ -4,6 +4,8 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/18/26
 
+- The gray 6-wire ribbon next to the panel is a spare that was never connected. Plan: tap the bus there
+  instead of splicing the panel cable. First check where its other end goes and whether its pins match the panel's.
 - Pulled the control panel and photographed both sides ([control-panel.md](control-panel.md)).
   The chip is a **TM1628**, so CTRL is its 3-wire bus (STB/CLK/DIO) from the roof controller. 6-pin connector,
   PCB dated 2010-7-16. Path forward: identify pins by continuity, then capture with the LA1010.

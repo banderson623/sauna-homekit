@@ -38,7 +38,8 @@ two PWM output pins unconnected: they transmit.
 
 Wait until we know the CTRL connector and its electrical characteristics:
 
-- Male/female 6-pin connectors for a pass-through harness: order as soon as the pitch is measured (JST XH 2.5 mm or PH 2.0 mm)
+- 6-pin male header (plus a few spare) that mates with the **gray spare cable's** connector, once the pitch
+  is measured (JST XH 2.5 mm or PH 2.0 mm), and a bit of perfboard. Only needed if the spare is live on the bus.
 - Bidirectional voltage level converters (see above for what to use instead)
 - Isolated signal receivers
 - RS-485 modules

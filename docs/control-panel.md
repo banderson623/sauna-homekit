@@ -26,8 +26,8 @@ buzzer, or something else). Not confirmed: see next steps.
 - Two 220 µF / 16 V capacitors, so the panel supply is well under 16 V (most likely 5 V; the TM1628 is a 5 V part).
 - Small parts near the connector (C3–C5, R11/R12 marked `200`/`201`) look like RC filtering on the signal lines.
 - A 3-pin header with a jumper sits next to the connector, marked ①②③. Purpose unknown; leave it where it is.
-- A second 6-wire **gray** ribbon with a loose 6-pin connector on its end hangs next to the panel. **What is it?** (spare cable,
-  an unused port on the control box, or something else?) If it's a spare, it could be our tap point.
+- A second 6-wire **gray** ribbon with a loose 6-pin connector hangs next to the panel. It's a **spare that was never
+  connected**. It's our planned tap point; see [Tapping the spare cable](#tapping-the-spare-cable).
 
 ### Front panel
 
@@ -67,6 +67,28 @@ From the TM1628 datasheet (check details against the real capture):
   and keeps all its own logic and limits. Whether this works depends on what kind of buttons sit behind the glass.
   The [safety.md](safety.md) rules still apply, including local arming before remote start.
 
+## Tapping the spare cable
+
+Plan: plug our listener (LA1010 first, ESP32 later) into the gray spare instead of splicing into
+the panel's cable. Nothing gets cut, and the panel's own connection stays untouched.
+
+This only works if the spare is **connected to the bus at its other end**. Things to check:
+- **Where does the other end go?** If it plugs into the roof control box (for example a second panel port for
+  an outside keypad), it probably carries the same STB/CLK/DIO in parallel. If both ends are loose,
+  it's just a spare run of wire: still handy for getting signals from the panel to the roof, but it carries nothing by itself.
+- **Continuity, sauna unplugged and panel plugged in:** beep each pin of the gray connector against the panel's
+  connector pins (or the TM1628 pins). A 1:1 match means it's wired in parallel. Write the mapping in
+  [protocol.md](protocol.md); the order may differ from the panel cable's.
+- **Voltage, sauna powered:** measure each gray pin against the pin that beeped to GND. Expect ~5 V on one pin.
+  **The loose connector may be live,** so keep its end covered and don't let probes short adjacent pins.
+
+To plug into it we need a **6-pin male header that mates with the gray cable's housing** (same pitch),
+soldered to a scrap of perfboard with test pins for the LA1010 clips. We don't need a Y-harness.
+
+Placement: the area behind the panel heats up with the cabin. Short captures are fine with the sauna
+off or just warming up, but the permanent ESP32 should sit outside the heat, ideally on the roof.
+If the spare runs up there, tap it at the roof end instead.
+
 ## Next steps
 
 With the sauna **unplugged**:
@@ -75,7 +97,7 @@ With the sauna **unplugged**:
    and DIO pins (use the pinout in the TM1628 datasheet). Note which pin doesn't match.
 3. If it's easy without damage, peel enough glue to read the pin labels. Not required.
 4. Look at a button from the back. Is it a tactile switch, a membrane, or a touch pad? (Decides the phase 3 approach.)
-5. Figure out what the loose gray ribbon is.
+5. Find where the gray spare's other end goes, and continuity-test its pins against the panel connector (see above).
 
 With the sauna **powered**, panel plugged in:
 6. Measure each pin to GND with the multimeter (expect ~5 V on VDD; signals idle near 5 V or 0 V).
