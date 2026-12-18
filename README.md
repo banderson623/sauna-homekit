@@ -40,7 +40,7 @@ Original keypad ──┤ CTRL harness
 | [docs/protocol.md](docs/protocol.md) | Living spec for the CTRL interface |
 | [docs/safety.md](docs/safety.md) | Ground rules for touching the sauna |
 | [docs/log.md](docs/log.md) | Dated lab notebook |
-| [docs/reference/](docs/reference/) | The original ChatGPT research conversation (PDF + text) |
+| [docs/reference/](docs/reference/) | Text copy of the original ChatGPT research conversation |
 | [discovery/captures/](discovery/captures/) | Raw logic analyzer captures, one file per experiment |
 | [discovery/analysis/](discovery/analysis/) | Python scripts for decoding captures |
 | [firmware/homekit/](firmware/homekit/) | PlatformIO project for the HomeKit accessory |

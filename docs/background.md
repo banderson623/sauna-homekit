@@ -1,7 +1,7 @@
 # Background
 
-Summary of the research conversation in [reference/homekit-sauna-control-chatgpt.pdf](reference/homekit-sauna-control-chatgpt.pdf)
-(the plain text is in [reference/homekit-sauna-control-chatgpt.txt](reference/homekit-sauna-control-chatgpt.txt)).
+Summary of the research conversation in [reference/homekit-sauna-control-chatgpt.txt](reference/homekit-sauna-control-chatgpt.txt)
+(text extracted from the original ChatGPT share; the PDF with images isn't kept in the repo).
 
 ## The sauna
 
