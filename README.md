@@ -53,5 +53,6 @@ Original keypad ──┤ CTRL harness
 
 ## License
 
-[MIT](LICENSE). This project involves a high-power heating appliance; it comes with no warranty,
+[MIT](LICENSE), except [docs/reference/](docs/reference/), which holds third-party material
+that isn't ours to license. This project involves a high-power heating appliance; it comes with no warranty,
 and you use it at your own risk. Read [docs/safety.md](docs/safety.md) first.
