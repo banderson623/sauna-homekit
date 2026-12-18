@@ -38,7 +38,7 @@ Original keypad ──┤ CTRL harness
 | --- | --- |
 | [docs/background.md](docs/background.md) | What we know so far and how we got here |
 | [docs/control-panel.md](docs/control-panel.md) | Control panel photos, the TM1628 chip, and next steps |
-| [docs/validate-option-a.md](docs/validate-option-a.md) | Tests to confirm the spare cable can act as a second panel port |
+| [docs/validate-spare-panel-port.md](docs/validate-spare-panel-port.md) | Tests to confirm the spare cable can act as a second panel port |
 | [docs/hardware.md](docs/hardware.md) | Parts list and what not to buy yet |
 | [docs/protocol.md](docs/protocol.md) | Living spec for the CTRL interface |
 | [docs/safety.md](docs/safety.md) | Ground rules for touching the sauna |

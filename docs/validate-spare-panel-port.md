@@ -1,6 +1,6 @@
-# Validating option A: the spare cable as a second panel port
+# Validating the spare cable as a second panel port
 
-**Option A** (see [control-panel.md](control-panel.md#key-emulation-on-the-bus)): the ESP32 acts as a
+**Second-panel emulation** (see [control-panel.md](control-panel.md#key-emulation-on-the-bus)): the ESP32 acts as a
 second TM1628 on the spare gray cable and answers the roof controller's key reads there, never touching
 the real panel's traffic. It only works if all of these are true:
 
@@ -10,7 +10,7 @@ the real panel's traffic. It only works if all of these are true:
 | Q2 | Which spare pins are the same wires as the panel's (5V, GND, CLK, DIO)? | Tells us what's shared |
 | Q3 | Does the spare have its **own STB** (a pin not shared with the panel)? | Without its own STB, anything we send collides with the real panel |
 | Q4 | Does the roof controller actually toggle that STB? | A port that's never addressed is dead |
-| Q5 | Does it send **key reads (`0x42`)** on that STB, and act on the answer? | This is what A depends on |
+| Q5 | Does it send **key reads (`0x42`)** on that STB, and act on the answer? | This is what second-panel emulation depends on |
 
 ```
         Roof control box (master)
@@ -27,8 +27,8 @@ If CLK and DIO are shared and the controller read keys on a separate STB2, then 
 those reads. DIO would just sit at its pull-up and read as `0xFF`, which on a TM1628 means *every key pressed*.
 The sauna clearly doesn't behave that way, so one of these is true:
 - the controller doesn't read keys on the spare port (A fails), or
-- it reads them but throws away `0xFF` as "no panel connected" (A may work, maybe only after it detects a panel), or
-- the spare has its own DIO line, not a shared one (fine for A), or
+- it reads them but throws away `0xFF` as "no panel connected" (could still work, maybe only after it detects a panel), or
+- the spare has its own DIO line, not a shared one (fine for second-panel emulation), or
 - the spare isn't really connected (A fails).
 
 The tests below tell these apart.
@@ -52,10 +52,10 @@ Also check each spare pin for a resistor to 5V or GND (a reading in the kΩ rang
 
 | Result | Meaning |
 | --- | --- |
-| No spare pin connects to anything | Spare is loose at the other end, or not wired through: A fails |
-| All 6 match 1:1 | It's a parallel copy of the panel cable with the **same STB**: A fails (use option B) |
-| 5V, GND, CLK, DIO match, one pin matches nothing | That pin is very likely **STB2**: A looks good, go on |
-| 5V and GND match, CLK/DIO don't | Separate bus for the spare port: also fine for A |
+| No spare pin connects to anything | Spare is loose at the other end, or not wired through: won't work |
+| All 6 match 1:1 | It's a parallel copy of the panel cable with the **same STB**: won't work (use the inline DIO proxy) |
+| 5V, GND, CLK, DIO match, one pin matches nothing | That pin is very likely **STB2**: looks good, go on |
+| 5V and GND match, CLK/DIO don't | Separate bus for the spare port: also fine |
 
 Answers Q1–Q3. **Need:** multimeter, thin probe pins or Dupont male jumpers to reach into the gray connector's
 sockets without spreading them, and IC test hooks (1.27 mm SOP) or back-probe pins for the panel side.
@@ -82,9 +82,9 @@ power off. Then check:
 | What the capture shows | Meaning |
 | --- | --- |
 | STB2 never moves | Port not addressed (or only after it detects a panel). Try test 5. |
-| STB2 frames carry only display writes (`0x40`, `0xC0`+data, `0x8x`) | Display mirror for an outside panel, no keys: A fails for control, but still useful for monitoring |
+| STB2 frames carry only display writes (`0x40`, `0xC0`+data, `0x8x`) | Display mirror for an outside panel, no keys: no good for control, but still useful for monitoring |
 | STB2 frames include `0x42` key reads | **Q5 likely yes.** Note the reply the controller gets today (probably `0xFF` bytes) |
-| STB1 and STB2 are always low together | Same chip-select: A fails |
+| STB1 and STB2 are always low together | Same chip-select: won't work |
 
 Answers Q4 and most of Q5. **Need:** LA1010 + KingstVIS, a 6-pin male header with the right pitch on perfboard
 to plug into the gray connector, test hooks for the panel side, and our TM1628 decoder script
@@ -101,8 +101,8 @@ Power up and try every button.
 
 | Result | Meaning |
 | --- | --- |
-| Display and buttons all work | The spare is a full panel port: **A is confirmed** |
-| Display works, buttons do nothing | Display-only port: A fails for control |
+| Display and buttons all work | The spare is a full panel port: **confirmed** |
+| Display works, buttons do nothing | Display-only port: no good for control |
 | Nothing works | Not a panel port, or the controller only checks for panels at a particular moment. Try powering on with the panel already plugged into the spare |
 
 Plug the panel back into its own cable afterwards. Answers Q4 and Q5 for real-panel behavior.
@@ -120,7 +120,7 @@ and the emulator works on the bench against a fake controller.
 
 Answers Q5 definitively. **Need:** ESP32-S3, emulator firmware, the [key map](protocol.md#key-map), and a way for the ESP32 to drive DIO
 open-drain at 5 V (e.g. a small N-MOSFET or open-drain buffer pulling DIO low, never pushing it high) plus a receive
-path (isolator or 74LVC buffer). The bypass switch from option B isn't needed here because we never cut the panel's wires.
+path (isolator or 74LVC buffer). The bypass switch the inline proxy needs isn't needed here because we never cut the panel's wires.
 
 ### 7. Ask the manufacturer (any time)
 
@@ -145,12 +145,12 @@ control panel, and on which connector? A yes plus a pinout would shortcut tests 
 ## Decision
 
 ```
-Test 2 ─ all 6 pins shared? ── yes ──► A fails → option B (inline proxy)
+Test 2 ─ all 6 pins shared? ── yes ──► won't work → inline DIO proxy
    │ no
    ▼
-Test 5 ─ real panel fully works on spare? ── yes ──► A confirmed → test 6
+Test 5 ─ real panel fully works on spare? ── yes ──► confirmed → test 6
    │ no / unsure
    ▼
-Test 4 ─ 0x42 reads on STB2? ── yes ──► A likely → test 6
-                               └─ no ──► A fails → option B
+Test 4 ─ 0x42 reads on STB2? ── yes ──► likely → test 6
+                               └─ no ──► won't work → inline DIO proxy
 ```

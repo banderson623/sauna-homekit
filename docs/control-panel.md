@@ -75,14 +75,14 @@ pull-up raise it for a `1`, and a pressed key reads as `1`. With no key pressed,
 every bit. A second device on the same wire can pull more bits low (hide presses), but it can't
 raise a bit the TM1628 is holding low. So **adding** a press needs one of these:
 
-**A. Emulate a second panel on the spare port (best, if the hardware allows it).**
+**Second-panel emulation: pretend to be a second panel on the spare port (best, if the hardware allows it).**
 TM16xx controllers often share CLK and DIO across chips and give each chip its own STB. The spare cable may
 be a second keypad port. If its STB is separate from the panel's, the roof controller talks to the spare
 port on its own turn. The ESP32 can then act as a whole second TM1628 there, answering key reads with no
 conflict and never touching the real panel's traffic. That only helps if the roof controller actually
-reads keys on that port. How to check: [validate-option-a.md](validate-option-a.md).
+reads keys on that port. How to check: [validate-spare-panel-port.md](validate-spare-panel-port.md).
 
-**B. Inline proxy on DIO (works on any wiring).**
+**Inline DIO proxy: put the ESP32 in the middle of the data wire (works on any wiring).**
 Cut DIO between the roof controller and the panel and route it through the ESP32 side:
 - Display writes: pass straight through, master → panel.
 - Key reads: read the real panel's key bytes, OR in the injected press, and send the result to the master.
@@ -147,5 +147,5 @@ With the sauna **powered**, panel plugged in:
 6. Measure each pin to GND with the multimeter (expect ~5 V on VDD; signals idle near 5 V or 0 V).
 7. First LA1010 capture: GND + STB, CLK, DIO (+ the unknown pin), threshold ~2.5 V, sample at 16 MHz or more.
    Start with "idle, 30 s", then the experiments in [protocol.md](protocol.md).
-   If the spare cable is live, also capture its pins: a separate STB on the spare port means option A in
+   If the spare cable is live, also capture its pins: a separate STB on the spare port means second-panel emulation in
    [Key emulation](#key-emulation-on-the-bus) is possible.
