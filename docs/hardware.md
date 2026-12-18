@@ -20,8 +20,15 @@ in one direction, with nothing able to drive back onto the sauna's bus.
 | 74LVC125 or 74LVC245 buffer (DIP or breakout), powered at 3.3V | Cheaper and simpler if we confirm CTRL is safely low-voltage. Its inputs accept 5V, it barely loads the line, and it only drives toward the ESP32. Not isolated. | $1–5 |
 | Multimeter | Measure CTRL voltages and ground before connecting anything | if you don't have one |
 
-Avoid the common "bi-directional logic level converter" boards (BSS138 MOSFET + 10k resistors):
-they add pull-up resistors to the sauna's lines and can drive back onto them if an ESP32 pin is misconfigured.
+**We have a SparkFun Logic Level Converter, Bi-Directional** (BOB-12009, 4 channels, BSS138 + 10k pull-ups,
+bought 12/18/26). It's fine for bench work. For CTRL it's a fallback, not the plan:
+- It adds a 10k pull-up to 5V on every line it touches. That's probably harmless on lines that
+  already idle high, but check with the LA1010 that the signals look the same with it attached.
+- It passes signals both ways. If the ESP32 drives a pin low, the sauna's line goes low too.
+  When it's on CTRL, firmware must only set those pins to `INPUT`.
+- It doesn't isolate grounds.
+
+For the permanent install, use the one-way isolator above.
 
 The LA1010's inputs are rated ±50V, so it can watch 5V lines directly with no level shifter. It isn't
 isolated from the Mac, though, so the ground rules in [safety.md](safety.md) still apply. Leave its
