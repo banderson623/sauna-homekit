@@ -50,3 +50,8 @@ Original keypad ──┤ CTRL harness
 - [PlatformIO](https://platformio.org/) for firmware (`brew install platformio`)
 - [PulseView](https://sigrok.org/wiki/PulseView) for logic analyzer captures
 - [HomeSpan](https://github.com/HomeSpan/HomeSpan) for HomeKit, pulled in by PlatformIO
+
+## License
+
+[MIT](LICENSE). This project involves a high-power heating appliance; it comes with no warranty,
+and you use it at your own risk. Read [docs/safety.md](docs/safety.md) first.
