@@ -4,10 +4,12 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/18/26
 
+- Pulled the control panel and photographed both sides ([control-panel.md](control-panel.md)).
+  The chip is a **TM1628**, so CTRL is its 3-wire bus (STB/CLK/DIO) from the roof controller. 6-pin connector,
+  PCB dated 2010-7-16. Path forward: identify pins by continuity, then capture with the LA1010.
 - Another AI chat suggested the keypad is a TM16xx-style LED driver (7-segment displays + key scan).
   Recorded as the leading hypothesis in [protocol.md](protocol.md). Next: count the CTRL pins and
   read the chip markings on the keypad PCB.
-
 - Started the repo from the ChatGPT research conversation (see [background.md](background.md)).
 - Working ID: Hongyuan HY-Y350. Controller has a CTRL harness between keypad and roof control box.
 - Next: CTRL connector photo, roof box label, keypad PCB photos. Install PlatformIO and pair the

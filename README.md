@@ -26,16 +26,18 @@ Original keypad ──┤ CTRL harness
 
 ## Phases
 
-1. **Discovery**: identify the CTRL connector pinout, voltages and protocol (UART? RS-485? something else?)
-   by passively watching keypad ↔ control box traffic.
+1. **Discovery**: the panel is a TM1628 display/keypad driver, so CTRL is its 3-wire bus.
+   Next: pinout, voltages, and passive captures of keypad ↔ control box traffic.
 2. **Monitoring**: show temperature, heating state and time left in HomeKit (read-only).
-3. **Control**: add start/stop, but only through a supported, interlocked path. See [docs/safety.md](docs/safety.md).
+3. **Control**: add start/stop, most likely by "pressing" the panel's own buttons through optocouplers,
+   with local arming. See [docs/safety.md](docs/safety.md).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
 | [docs/background.md](docs/background.md) | What we know so far and how we got here |
+| [docs/control-panel.md](docs/control-panel.md) | Control panel photos, the TM1628 chip, and next steps |
 | [docs/hardware.md](docs/hardware.md) | Parts list and what not to buy yet |
 | [docs/protocol.md](docs/protocol.md) | Living spec for the CTRL interface |
 | [docs/safety.md](docs/safety.md) | Ground rules for touching the sauna |

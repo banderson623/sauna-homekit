@@ -62,7 +62,8 @@ The original controller is the source of truth.
 
 ## Open questions / next photos to take
 
-- [ ] Close-up of the CTRL connector and wire colors
+- [x] Back of the control panel PCB: chip is a **TM1628**, see [control-panel.md](control-panel.md)
+- [ ] CTRL pinout (continuity to TM1628 pins) and connector pitch
 - [ ] Control box label on the roof (part number, hardware revision)
-- [ ] Back of the control panel PCB, chip markings readable (unplug the sauna first)
-- [ ] Email Royal Saunas for the pinout and protocol
+- [ ] What's the loose gray 6-wire ribbon next to the panel?
+- [ ] Email Royal Saunas for the pinout and protocol (less important now)

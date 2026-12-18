@@ -16,7 +16,7 @@ in one direction, with nothing able to drive back onto the sauna's bus.
 
 | Item | Why | Est. |
 | --- | --- | --- |
-| **4-channel digital isolator breakout, all channels one direction** (ADuM1400 or ISO7740 family) | Preferred. Side A runs off the sauna's 5V, side B off the ESP32's 3.3V, so it shifts the level *and* keeps the sauna's ground off the ESP32/Mac. One-way by design. | $8–15 |
+| **4-channel digital isolator breakout, all channels one direction** (ADuM1400 or ISO7740 family). Three channels cover the TM1628's STB, CLK and DIO | Preferred. Side A runs off the sauna's 5V, side B off the ESP32's 3.3V, so it shifts the level *and* keeps the sauna's ground off the ESP32/Mac. One-way by design. | $8–15 |
 | 74LVC125 or 74LVC245 buffer (DIP or breakout), powered at 3.3V | Cheaper and simpler if we confirm CTRL is safely low-voltage. Its inputs accept 5V, it barely loads the line, and it only drives toward the ESP32. Not isolated. | $1–5 |
 | Multimeter | Measure CTRL voltages and ground before connecting anything | if you don't have one |
 
@@ -38,7 +38,7 @@ two PWM output pins unconnected: they transmit.
 
 Wait until we know the CTRL connector and its electrical characteristics:
 
-- Male/female connectors for a pass-through harness
+- Male/female 6-pin connectors for a pass-through harness: order as soon as the pitch is measured (JST XH 2.5 mm or PH 2.0 mm)
 - Bidirectional voltage level converters (see above for what to use instead)
 - Isolated signal receivers
 - RS-485 modules
