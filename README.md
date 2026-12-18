@@ -29,8 +29,8 @@ Original keypad ──┤ CTRL harness
 1. **Discovery**: the panel is a TM1628 display/keypad driver, so CTRL is its 3-wire bus.
    Next: pinout, voltages, and passive captures of keypad ↔ control box traffic.
 2. **Monitoring**: show temperature, heating state and time left in HomeKit (read-only).
-3. **Control**: add start/stop, most likely by "pressing" the panel's own buttons through optocouplers,
-   with local arming. See [docs/safety.md](docs/safety.md).
+3. **Control**: add start/stop by emulating the TM1628's key-scan reply on the bus, so the roof
+   controller sees a normal button press. Needs local arming. See [docs/safety.md](docs/safety.md).
 
 ## Layout
 

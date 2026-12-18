@@ -47,8 +47,10 @@ Wait until we know the CTRL connector and its electrical characteristics:
 
 ## Possible later additions
 
-- PhotoMOS relays (AQY21x / TLP222A family) or PC817 optocouplers, one per button we want to "press" (phase 3).
-  A handful of PC817s is cheap enough to try on the bench now.
+- TM1638 "LED&KEY" board (~$5–8): bench target for key emulation. Same command set as the TM1628;
+  the second ESP32-S3 plays the roof controller. Worth getting now.
+- For an inline DIO proxy (only if the spare port can't be used): a normally closed analog switch or relay
+  as the fail-safe bypass. Pick once we know the clock rate.
 - Magnetic door sensor (~$5): extra door status, **not** a substitute for a real interlock
 - Temperature sensor rated for sauna heat (~$8), if the controller won't report temperature
 

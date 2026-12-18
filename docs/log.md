@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/18/26
 
+- Decided: control by emulating the TM1628's key reply on the bus, not relays across the buttons.
+  The panel's open-drain DIO means we can't add a press on the shared line, so it's either a second-panel
+  port on the spare cable (if it has its own STB) or an inline DIO proxy with a fail-safe bypass.
 - The panel buttons are membrane switches. Phase 3 plan: a PhotoMOS relay or optocoupler in parallel with each
   button we need. Next: find where the membrane connects to the PCB.
 - The gray 6-wire ribbon next to the panel is a spare that was never connected. Plan: tap the bus there

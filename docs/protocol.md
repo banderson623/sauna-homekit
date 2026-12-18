@@ -61,6 +61,22 @@ One capture per experiment, change one thing at a time. Save to `discovery/captu
 _TBD._ For each frame: the command byte, the display RAM contents, and the key-scan reply.
 Build a table mapping RAM bits to segments (a–g, dp) for each digit and to the F, C, POWER, PROGRAM and HEATING LEDs.
 
+## Key map
+
+Which bit of the 5-byte key reply each button sets (from the "hold each button" experiment).
+
+| Button | Byte | Bit |
+| --- | --- | --- |
+| ON/OFF | | |
+| SET | | |
+| Temp ▲ | | |
+| Temp ▼ | | |
+| Time ▲ | | |
+| Time ▼ | | |
+| F/C | | |
+| Light | | |
+| Light C | | |
+
 ## Messages
 
 | Direction | Bytes | Meaning | Confidence |
