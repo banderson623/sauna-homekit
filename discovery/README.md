@@ -4,7 +4,7 @@ Goal: figure out what the keypad and the roof control box say to each other over
 
 Plan:
 1. Measure CTRL voltages and ground with a meter (see [../docs/safety.md](../docs/safety.md)).
-2. Capture with the USB logic analyzer + PulseView through a suitable isolated or level-shifted tap.
+2. Capture with the Kingst LA1010 + KingstVIS through a suitable isolated or level-shifted tap.
 3. Run the experiments in [../docs/protocol.md](../docs/protocol.md), one change per capture.
 4. Decode with scripts in `analysis/` and write findings back into `protocol.md`.
 5. Later, port capture to the ESP32 (RMT peripheral) with a small web dashboard.

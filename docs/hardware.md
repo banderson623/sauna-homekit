@@ -5,7 +5,7 @@
 | Item | Why | Est. |
 | --- | --- | --- |
 | ESP32-S3 N8R8 dev board ×2 (8 MB flash, 8 MB PSRAM, USB-C) | One for the sauna, one to fake a controller on the bench | $15–25 |
-| HiLetgo 8-channel USB logic analyzer | Independent check on capture firmware; works with PulseView | $12–18 |
+| **Kingst LA1010** USB logic analyzer (ordered 12/17/26) | 16 channels, 100 MHz, inputs rated ±50V, adjustable threshold. Uses Kingst's KingstVIS app (Mac supported) | $69 |
 | Breadboard + jumper wire kit | Bench prototyping | $10–15 |
 | USB-C data cables | Flashing from the Mac | $8–12 |
 
@@ -23,8 +23,9 @@ in one direction, with nothing able to drive back onto the sauna's bus.
 Avoid the common "bi-directional logic level converter" boards (BSS138 MOSFET + 10k resistors):
 they add pull-up resistors to the sauna's lines and can drive back onto them if an ESP32 pin is misconfigured.
 
-The HiLetgo logic analyzer's inputs accept 5V, so it doesn't need a level shifter. It also isn't
-isolated, though, so the ground rules in [safety.md](safety.md) still apply.
+The LA1010's inputs are rated ±50V, so it can watch 5V lines directly with no level shifter. It isn't
+isolated from the Mac, though, so the ground rules in [safety.md](safety.md) still apply. Leave its
+two PWM output pins unconnected: they transmit.
 
 ## Don't buy yet
 

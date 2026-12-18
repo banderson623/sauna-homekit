@@ -51,7 +51,7 @@ Measured: _TBD_
 ## Experiments
 
 One capture per experiment, change one thing at a time. Save to `discovery/captures/` as
-`YYYY-MM-DD_<experiment>.sr` (PulseView) or `.csv`.
+`YYYY-MM-DD_<experiment>.kvdat` (KingstVIS) plus a `.csv` export for the Python scripts.
 
 - [ ] Idle controller, 30 s
 - [ ] Normal power-on

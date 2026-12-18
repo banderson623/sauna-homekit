@@ -48,7 +48,8 @@ Original keypad ──┤ CTRL harness
 ## Tooling (Mac)
 
 - [PlatformIO](https://platformio.org/) for firmware (`brew install platformio`)
-- [PulseView](https://sigrok.org/wiki/PulseView) for logic analyzer captures
+- [KingstVIS](https://www.qdkingst.com/en/download) for the Kingst LA1010 logic analyzer
+  (or [PulseView](https://sigrok.org/wiki/PulseView), if sigrok's Kingst driver supports the LA1010)
 - [HomeSpan](https://github.com/HomeSpan/HomeSpan) for HomeKit, pulled in by PlatformIO
 
 ## License
