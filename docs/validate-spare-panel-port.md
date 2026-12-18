@@ -26,10 +26,10 @@ the real panel's traffic. It only works if all of these are true:
 If CLK and DIO are shared and the controller read keys on a separate STB2, then today nothing would answer
 those reads. DIO would just sit at its pull-up and read as `0xFF`, which on a TM1628 means *every key pressed*.
 The sauna clearly doesn't behave that way, so one of these is true:
-- the controller doesn't read keys on the spare port (A fails), or
+- the controller doesn't read keys on the spare port (won't work), or
 - it reads them but throws away `0xFF` as "no panel connected" (could still work, maybe only after it detects a panel), or
 - the spare has its own DIO line, not a shared one (fine for second-panel emulation), or
-- the spare isn't really connected (A fails).
+- the spare isn't really connected (won't work).
 
 The tests below tell these apart.
 
