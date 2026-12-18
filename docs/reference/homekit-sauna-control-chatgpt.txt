@@ -1,0 +1,1133 @@
+                                                                                                                                                                              Log in   Sign up for free
+
+                                                     This is a copy of a shared ChatGPT chat. It won't be added to memory.
+New chat                                                                      Report conversation
+
+Images
+                                                                              Yesterday 10:02 PM
+Plugins
+
+See plans and pricing
+
+Help
+
+Deep research
+
+Settings
+
+
+                        Worked for 33s
+                        I'd approach this as an Apple HomeKit-controlled interface to your sauna's existing controller,
+                        rather than attempting to switch power to the infrared heating elements directly.
+
+                        You could then control it from:
+
+                            The Apple Home app
+                            Siri
+                            Your Apple Watch
+                            HomeKit scenes
+
+                        The hardware itself could be relatively inexpensive. The main challenge is interfacing with the sauna
+                        while preserving its existing temperature controls, automatic shutoff and safety interlocks.
+
+
+                        1. Hardware I'd use
+                        I'd choose an ESP32 over a Raspberry Pi for this project. It's inexpensive, has built-in Wi-Fi and
+                        doesn't need a full operating system.
+
+                                           ESP32 development board — $10
+                                           Runs your custom firmware and communicates directly with HomeKit.
+
+
+
+
+                                           Isolated relay module — $8
+                                           Interfaces with the sauna's controller, if it has an approved remote-start input.
+
+
+
+
+                                           Magnetic door sensor — $5
+                                           Provides supplemental door status monitoring.
+
+
+
+
+                                           Temperature sensor — $8
+                                           Reports the current sauna temperature to HomeKit. Choose one rated for
+                                           the environment.
+
+                        Estimated cost: $40–60, including a power supply and enclosure, excluding any required manufacturer
+                        safety equipment.
+
+
+                        2. Architecture
+
+
+
+                                                                         Apple HomeKit
+                                                                       iPhone · Siri · HomePod
+
+
+                                                                                            Wi-Fi
+
+
+                             Temperature                                        ESP32                                               Door
+                               sensor                                   HomeSpan firmware                                          sensor
+
+
+
+
+                                                                            Isolated relay
+
+
+
+                                                            Existing sauna controller
+                                                       Manufacturer-approved remote input
+                                                       Heating, thermostat & safety interlocks
+
+
+
+                        3. Software
+                        I'd use HomeSpan, an open-source C++ library for building native HomeKit accessories on an ESP32.
+
+                        It provides:
+
+                            Native HomeKit pairing
+                            Wi-Fi connectivity
+                            Switch and sensor accessories
+                            Siri integration
+
+                        No Raspberry Pi, Homebridge, custom server or cloud subscription required. An Apple TV or HomePod
+                        can provide remote access from outside your network.                 GitHub +1
+
+
+
+
+                        4. What it could look like in Apple Home
+
+
+                          Sauna
+
+
+
+                            IR Sauna                                                      128°F
+                            Heating                                                       Temperature
+
+
+
+
+                            Sauna door                                                    Session timer
+                            Closed                                                        Active
+
+
+
+                        Conceptual interface. Timer and heating-state reporting depend on the sauna controller's capabilities.
+
+
+                        5. Safety considerations
+                        I'd design the system around:
+
+                            Manufacturer-approved remote-start capability.
+                            Physical inspection and local arming before remote activation.
+                            Independent temperature limits and automatic shutoff.
+                            No automatic restart following a power failure.
+                            Actual heating-state feedback rather than assuming a command succeeded.
+
+                        Commercial remote-start sauna controllers often require physical arming and a safety interlock
+                        that invalidates remote-start permission when the door is reopened.                   Harvia   A DIY door sensor
+                        alone is not a substitute for these protections.
+
+                        I wouldn't use a smart plug or bypass the original control circuitry.
+
+
+                        6. Where I'd start
+                        What brand and model is your infrared sauna?
+
+                        If you send me a picture of its control panel and the model number, I can investigate:
+
+                            Whether it has a remote-control interface.
+                            Whether the manufacturer offers a compatible controller upgrade.
+                            What hardware and firmware we would need.
+                            How to connect it without compromising its safety features.
+
+                        The HomeKit side is relatively straightforward. The sauna interface is the part we need to figure out.
+
+
+
+
+                                                                    I am confident that you and Claude can figure it out if I give you the
+                                                                    sauna model
+                                                                    Or a picture.
+
+
+
+
+                        Absolutely. This should be a fun little engineering project.
+
+                        Send me whatever you can find:
+
+                            Brand and model number
+                            Picture of the sauna
+                            Close-up of the control panel
+                            Picture of the electrical specifications label
+                            Owner's manual, if available
+
+                        With that, we can investigate the controller, available interfaces and communication protocols.
+
+                        From there, I can help put together a complete implementation:
+
+                            Parts list
+                            Wiring diagram
+                            ESP32 firmware
+                            HomeKit integration
+                            Safety and failure-handling logic
+
+                        I'd particularly like to explore whether we can communicate directly with the existing controller
+                        rather than just using a relay. That could give us temperature, target temperature, heating status
+                        and remaining session time.
+
+
+
+
+                        Worked for 30s
+                        That's a useful starting point! I can see the digital control panel displaying what appears to be 136°F
+                        and 28 minutes.
+
+                        My initial suspicion is that it may be a Golden Designs, Dynamic or Maxxus sauna, based on the
+                        horizontal control panel.
+
+
+
+
+                        Dynamic control panel                                           Maxxus control panel
+
+                        Interestingly, Golden Designs documents a separate controller connected to the main power supply
+                        through a dedicated wiring harness. Some newer models even support Wi-Fi.                         waves-console-golden-designs-inc.s3.amazonaws.com
+                                                                                                                                       +1
+
+
+
+                        Can you get me two more pictures?
+
+                          1. A close-up of the control panel with the red lighting turned off, so I can read the buttons.
+                          2. The manufacturer's label, typically on the back or outside of the sauna.
+
+                        I'd like to identify the controller board and determine whether it has a documented communication
+                        interface, compatible Wi-Fi upgrade or supported remote-start capability.
+
+                        That could make this a much cleaner project than using relays.
+
+
+
+
+                        Worked for 30s
+                        That narrows it down a little. I found a few other manufacturers with similar modular construction
+                        and control panels.
+
+
+
+
+                        SunRay Evansport                                                JNH Lifestyles
+
+
+
+
+                        HeatWave                                                        Radiant Saunas
+
+                        A few questions that might help narrow it down:
+
+                            Where did you purchase it? Costco, Amazon, somewhere else?
+                            Is it a two-person or three-person sauna?
+                            Are the windows on the side walls or on either side of the door?
+                            What is the Bluetooth device name when you connect your phone?
+
+                        The Bluetooth device name might also give us a clue about the electronics manufacturer.
+
+                        A picture of the entire sauna from the outside would be particularly helpful.
+
+
+
+
+                        Worked for 28s
+                        Ah! It's a three-person corner infrared sauna. That significantly narrows the search.
+
+
+
+
+                        HeatWave Santa Fe                                               Clearlight Premier IS-C
+
+
+
+
+                        Celebration Horizon                                             SUNHEAT SH1600-C
+
+
+
+
+                        HeatWave Hudson Bay                                             Blackstone Signature Corner Three
+
+                        These are potential matches, not confirmed identifications.
+
+                        Do any of these look familiar? Also, approximately what year did you buy yours?
+
+
+
+
+                        Worked for 12s
+                        The Celebration Horizon 3-Person Corner Sauna is a particularly close match to your description.
+
+
+
+
+                            60 × 60-inch corner footprint
+                            75 inches tall
+                            Two full-height windows
+                            Clasp-together construction
+                            Bluetooth audio
+                            Carbon heating panels
+                            Interior digital controller
+
+                        Manufacturer's product page
+
+                        However, several manufacturers sell nearly identical cabinets.
+
+                        Check the top of the sauna near where the power cord comes out. There may be a model number
+                        or electrical specifications sticker on the main power supply housing.
+
+                        For our HomeKit project, identifying that power supply and controller is actually more valuable
+                        than identifying the sauna's retail brand.
+
+
+
+
+                        Worked for 9s
+                        I think we're getting somewhere. The picture of your control panel provided the biggest clue.
+
+                        I found a nearly identical nine-button controller in the Hongyuan HY-series sauna manual, published
+                        in 2021.
+
+
+
+
+                        Likely candidate: Hongyuan HY-Y350
+
+                            Corner configuration
+                            Two separate seating benches
+                            Bluetooth audio
+                            Interior digital controller
+                            Tempered glass door
+                            Seven infrared heaters
+
+                        The manual even matches the POWER, PROGRAM and HEATING indicator labels and button arrangement
+                        in your photograph.      manualshelf.com
+                                                               +1
+
+
+
+
+                        2021 HY-Y350 owner's manual (PDF) — look at page 9 for the controller.
+
+                        I'm considerably more confident about the controller family than the exact sauna model. Several
+                        brands appear to use this keypad design.
+
+                        The next step is identifying the control box on the roof. Its part number should help us determine
+                        whether it has a supported remote-control interface we can integrate with an ESP32.
+
+
+
+
+                        Fantastic! We have our starting point: Hongyuan HY-Y350 infrared sauna.
+
+                        For our HomeKit project, I'd like to investigate three things:
+
+                          1. Controller communication protocol — whether the keypad communicates with the main controller
+                            over UART, RS-485 or another interface.
+                          2. Supported remote-start capability — whether the manufacturer provides an external control
+                            interface or compatible controller upgrade.
+                          3. Status feedback — whether we can retrieve temperature, heating status and remaining session time.
+
+                        When you get a chance, take a picture of the control box on top of the sauna, including its label
+                        and external connectors. No need to open the electrical enclosure yet.
+
+                        I'm hoping we can build this as a small ESP32 device that integrates with the existing electronics
+                        without replacing the sauna controller.
+Worked for 14s
+You're right! The manual shows exactly what I was hoping to find: a dedicated CTRL connector
+between the control panel and the main power box.
+
+
+Existing architecture
+
+
+
+                                                    Digital control panel
+                                                   Temperature · Timer · Power
+
+
+                                                                          CTRL
+
+
+                                                         Main control box
+
+                                HT1                           HT2                     HT3                     HT4
+
+
+
+
+                             Heaters                       Heaters                   Heaters            Heaters
+
+
+The CTRL interface is where I'd focus our investigation. The heater connections can remain untouched.
+
+
+What we know
+      The control panel and heating controller are separate components.
+      Temperature and session settings are retained in memory.
+      The existing controller regulates temperature and session duration.
+      There is a dedicated control wiring harness.
+
+
+What we don't know yet
+      Connector pinout
+      Signal voltages
+      Communication protocol
+      Whether the controller supports external remote-start commands
+
+The manual doesn't document these details.
+
+
+Next step
+I also found the manufacturer's North American representative, Jingliving Royal Saunas.
+
+Email: Manager@royalsaunas.com.cn
+
+I'd ask them for the CTRL connector pinout, communication protocol specifications, and whether
+they offer a compatible Wi-Fi or remote-start controller with the necessary safety interlocks.
+
+A photograph of your actual control box label would also help us identify its specific hardware revision.
+
+This is looking like a promising ESP32 project.
+
+
+
+
+Worked for 10s
+Yes. I'd specifically design it so both local and remote control work interchangeably. Your existing
+control panel should remain fully functional, even if the ESP32 crashes, loses Wi-Fi or is unplugged.
+
+The important architectural decision is how we integrate with the existing CTRL interface.
+
+
+Option 1: Parallel control (preferred)
+
+
+
+                                                                                               Apple HomeKit
+
+
+
+                Original keypad                                                                          ESP32
+                      Local control                                                                    HomeSpan
+
+                                                                                                                 Approved
+                     CTRL                                                                                        interface
+
+
+
+                                           Existing sauna controller
+                                         Thermostat · Timer · Safety controls
+
+
+
+
+                                                             Infrared heaters
+
+If the controller supports an additional control interface, the ESP32 effectively becomes a
+second controller.
+
+Advantages:
+
+      No dependency on Wi-Fi for normal operation.
+      Original keypad remains fully functional.
+      No need to replace the existing electronics.
+      HomeKit can reflect changes made locally, if status feedback is available.
+
+
+Option 2: Communication proxy
+If CTRL is a point-to-point digital protocol, another architectural possibility is an inline
+communication proxy.
+
+
+  mermaid
+
+
+  flowchart TD
+          A[Original keypad] <--> B[ESP32 proxy]
+          C[Apple HomeKit] <--> B
+          B <--> D[Original sauna controller]
+          D --> E[Heaters]
+
+
+
+This potentially gives us more functionality, but introduces a single point of failure and would require
+a hardware fallback to preserve local control.
+
+I'd investigate this initially for read-only monitoring, rather than injecting heating commands into
+an undocumented interface.
+
+
+How we'd investigate the hardware
+
+                       Logic analyzer
+                       With a verified pinout and appropriate electrical isolation, we could observe
+                       communication between the keypad and control box during normal operation.
+
+                       ESP32
+                       Runs our firmware, communicates with HomeKit and reports the sauna's state.
+
+
+
+We'd investigate whether the protocol is UART, RS-485 or something proprietary. We cannot establish
+that from the manual alone.
+
+
+How I'd handle synchronization
+The original sauna controller should remain the source of truth.
+
+Action                                                                    Expected behavior
+
+Turn on from HomeKit                                                      Controller accepts or rejects start
+
+Turn off locally                                                          HomeKit updates to off
+
+Change temperature locally                                                HomeKit reflects new setting
+
+Session timer expires                                                     HomeKit updates to off
+
+Wi-Fi disconnects                                                         Local controls continue working
+
+ESP32 loses power                                                         Local controls continue working
+
+
+Remote heating activation would need manufacturer-supported safety interlocks and local arming.
+A software timer alone isn't sufficient protection against fire hazards.                             Harvia
+
+
+
+
+My recommendation
+I'd build this in three phases:
+
+  1. Discovery: Identify the controller hardware and communication protocol.
+  2. Monitoring: Expose temperature, heating status and remaining session time to HomeKit.
+  3. Control: Add supported remote-start and stop functionality.
+
+Phase 1 is the interesting engineering challenge. Once we understand the controller interface, the
+HomeKit integration using HomeSpan should be relatively straightforward.
+
+
+
+
+Worked for 8s
+Absolutely. We could build a self-contained ESP32 protocol discovery tool. Essentially, a small
+logic analyzer specifically designed to reverse-engineer the sauna's communication protocol.
+
+It would be a separate firmware from our eventual HomeKit firmware.
+
+
+1. Passive discovery
+We could use a pass-through harness to observe the existing communication without modifying
+or transmitting any signals.
+
+
+
+                                                                          CTRL
+                   Original                                                                                     Sauna
+                   keypad                                                                                     control box
+
+
+
+                                                        Isolated, receive-only
+                                                           signal interface
+
+
+
+                                                                         ESP32
+                                                            Discovery firmware
+
+
+
+                                                         MacBook / Web UI
+
+
+2. Discovery firmware features
+I'd build firmware that can:
+
+      Capture digital signal transitions.
+      Measure pulse widths and timestamps.
+      Estimate baud rates automatically.
+      Attempt common serial protocol decoding.
+      Identify repeating messages and packet boundaries.
+      Detect potential checksums.
+      Export raw captures as JSON or CSV.
+
+The ESP32 has a hardware peripheral called RMT that can capture pulse durations without relying
+entirely on software polling.                  Espressif Documentation
+
+
+
+
+3. A web-based discovery dashboard
+We could host a small debugging interface directly on the ESP32.
+
+
+
+  Sauna Protocol Explorer                                                                                                     Demo
+
+
+  Candidate protocol                                                           Estimated baud rate
+
+  UART                                                                         9,600
+
+
+      A
+
+
+
+      B
+
+
+
+
+      00:01.024 A 55 AA 04 01 00 5A
+      00:01.038 B 55 AA 03 02 7A 29
+      00:02.024 A 55 AA 04 01 00 5A
+      00:02.038 B 55 AA 03 02 7B 2A
+
+
+  Illustrative data only — the actual sauna protocol is still unknown.
+
+
+
+4. Reverse-engineering experiments
+We would make individual changes using the original keypad and compare the captured traffic.
+
+Experiment                                                                        What we're looking for
+
+Leave controller idle                                                             Heartbeats and polling intervals
+
+Increase temperature by 1°F                                                       Target temperature field
+
+Increase timer by one minute                                                      Session duration field
+
+Toggle interior light                                                             Lighting command or state
+
+Observe temperature changes                                                       Current temperature field
+
+Observe normal session completion                                                 Session state and status updates
+
+
+After collecting enough captures, we could use ChatGPT or Claude to analyze the data and help
+develop a protocol decoder.
+
+
+5. Hardware required
+      ESP32-S3 development board
+      Matching male and female connectors for the sauna harness
+      Appropriate isolated receiving circuitry
+      Separate USB power supply
+      Optionally, a logic analyzer for validation
+
+Before connecting anything, we'd need to establish the connector's electrical characteristics and
+isolation requirements. ESP32 GPIO operates at 3.3V and isn't suitable for directly probing an unknown
+interface.       documentation.espressif.com
+
+
+
+I really like this approach. We'd effectively build two firmware projects:
+
+       sauna-discovery — passive protocol capture and analysis.
+       sauna-homekit — the eventual HomeKit accessory, using the discovered status information
+      and any verified, supported control capabilities.
+
+The remaining prerequisite is identifying the actual CTRL connector pinout and electrical characteristics.
+Then we can build the discovery tool without guessing at the wiring.
+
+
+
+
+Worked for 17s
+I'd spend about $50–70 initially. We can use the same ESP32 hardware for discovery and
+eventually HomeKit.
+
+
+Amazon shopping list
+
+                     ESP32-S3 N8R8 development board
+                     8MB flash, 8MB PSRAM, Wi-Fi and USB-C. I'd get two so we can also simulate
+                     a controller on the workbench.
+                     $15–25
+                     Shop on Amazon
+
+
+
+                     HiLetgo 8-channel USB logic analyzer
+                     Useful for validating our protocol discovery firmware against an independent tool.
+                     $12–18
+                     Shop on Amazon
+
+
+
+                     Breadboard and jumper wire kit
+                     For prototyping and testing on the workbench.
+                     $10–15
+                     Shop on Amazon
+
+
+
+                     USB-C data cables
+                     For programming the ESP32 from your MacBook.
+                     $8–12
+                     Shop on Amazon
+
+
+Hold off on ordering these
+Until we identify the sauna connector and its electrical characteristics:
+
+      Male and female connectors for the pass-through harness
+      Voltage level converters
+      Isolated signal receivers
+      RS-485 modules
+      Relays
+
+Neither the logic analyzer nor the ESP32 should be connected directly to the unknown sauna wiring.
+
+
+Free software for your Mac
+      PlatformIO — firmware development
+      PulseView — signal analysis
+      HomeSpan — HomeKit integration
+
+I'd use PlatformIO with C++ for both firmware projects.
+
+The prices are estimates, and I've provided Amazon search links rather than unverified individual
+listings. The next thing I need is a close-up picture of the CTRL connector so we can design the
+appropriate interface.
+
+
+
+
+Worked for 8s
+I'd treat this as a black-box reverse-engineering project. We don't need the manufacturer's source
+code. We need to observe what the two components communicate to each other and correlate
+that traffic with their behavior.
+
+
+Phase 1: Identify the electrical interface
+Before writing firmware, we need to characterize the CTRL connector.
+
+In particular:
+
+      Number of wires
+      Supply voltage
+      Ground reference and isolation
+      Number of communication channels
+      Signal voltage levels
+
+Once a qualified technician verifies the electrical characteristics, we can select the appropriate
+isolated receiving circuitry.
+
+The USB logic analyzer we ordered is not electrically isolated from your MacBook, so we shouldn't
+connect it directly to an unidentified appliance interface.
+
+
+Phase 2: Identify the communication protocol
+These are the protocols I'd investigate:
+
+
+  UART — asynchronous serial
+
+
+
+
+                          Start                                          Data bits                                    Stop
+
+  My first working hypothesis. Often used for communication between embedded controllers.
+
+
+
+  I²C — clock and data
+
+
+   SCL
+
+
+
+   SDA
+
+
+
+  Recognizable by a separate regular clock signal.
+
+
+
+  RS-485 — differential signaling
+
+
+    A
+
+    B
+
+  Differential communication suited to longer cables and electrically noisy environments. It can
+  carry UART-style data.
+
+
+There is also a possibility that it's a proprietary pulse protocol or even a simple keypad interface.
+
+
+Phase 3: Determine the transmission speed
+If we identify asynchronous serial communication, we can measure the duration of individual bits
+and estimate the baud rate.
+
+                                                                     Bit duration                                            Baud rate
+
+                                                                          416.7 µs                                              2,400
+
+                                                                          208.3 µs                                              4,800
+
+                                                                          104.2 µs                                              9,600
+
+                                                                           52.1 µs                                             19,200
+
+                                                                           26.0 µs                                             38,400
+
+                                                                            8.7 µs                                             115,200
+
+
+PulseView already has protocol decoders that can help us verify this.                                sigrok +1
+
+
+
+
+Phase 4: Collect controlled experiments
+This is where the fun begins.
+
+I'd collect separate capture files for each experiment, changing only one variable at a time.
+
+
+
+  Protocol discovery checklist                                                                                               0 of 10
+
+
+          Idle controller – 30 seconds
+
+          Normal power-on
+
+          Temperature increase by 1°F
+
+          Temperature decrease by 1°F
+
+          Timer increase by one minute
+
+          Timer decrease by one minute
+
+          Interior light toggle
+
+          Normal temperature monitoring
+
+          Local shutdown
+
+          Normal session expiration
+
+
+These recordings would be passive observations of normal, supervised sauna operation.
+
+
+Phase 5: Reverse-engineer the packet structure
+Imagine we observe these messages as the reported temperature increases.
+
+
+  Hypothetical captured packets
+
+  120°F         AA 55 04 78 00 7C
+
+
+  121°F         AA 55 04 79 00 7D
+
+
+  122°F         AA 55 04 7A 00 7E
+
+
+  123°F         AA 55 04 7B 00 7F
+
+  ● Constant fields ● Possible temperature ● Possible checksum
+
+
+
+We could start identifying:
+
+      Packet headers
+      Message types
+      Payload lengths
+      Temperature and timer fields
+      Status flags
+      Checksums
+      Request/response relationships
+
+We'd validate these hypotheses across multiple recordings.
+
+
+Phase 6: Build our firmware
+I'd structure the project like this:
+
+
+  text
+
+
+  sauna-discovery/
+  ├── firmware/
+  │       ├── capture.cpp
+  │       ├── baud_detection.cpp
+  │       ├── serial_decoder.cpp
+  │       └── web_server.cpp
+  ├── captures/
+  ├── analysis/
+  │       ├── packet_parser.py
+  │       └── checksum_analysis.py
+  └── protocol.md
+
+
+
+The ESP32 captures traffic. Python analyzes it. The Markdown document becomes our living
+protocol specification.
+
+My recommendation: Start with the USB logic analyzer rather than writing custom capture firmware
+immediately. It eliminates a variable during initial discovery. Once we've captured and understood
+the signals, we can build the ESP32 decoder against those recordings.
+
+We can even start developing and testing the software with the two ESP32 boards on your workbench
+before connecting anything to the sauna itself.
+
+
+
+
+                                                   If I sent you a picture of the back of the control panel could you
+                                                   deduce more?
+
+
+
+
+Yes. Potentially quite a bit. A clear photograph of the circuit board might eliminate much of
+our guesswork.
+
+I'd look for:
+
+Component                                 What it tells us
+
+Microcontroller                           Processor architecture and communication capabilities
+
+RS-485 transceiver                        Whether it uses differential serial communication
+
+Voltage regulator                         Internal operating voltage
+
+Connector labels                          Potential pinout: TX, RX, GND, VCC
+
+Crystal oscillator                        Processor clock frequency
+
+PCB model number                          Possible manufacturer documentation
+
+Programming header                        Potential debugging interfaces
+
+PCB traces                                Which components connect to the communication harness
+
+
+
+Pictures I'd like
+      Entire back of the control panel.
+      Close-up of the circuit board, with chip markings legible.
+      Close-up of the wiring connector and wire colors.
+      Any stickers, part numbers or revision numbers.
+      Both sides of the PCB, if already accessible.
+
+Unplug the sauna completely before removing the panel. Don't open the mains power supply enclosure.
+
+A single identifiable communication chip could narrow our protocol discovery effort considerably.
+We might even find a datasheet that reveals the interface type without needing to reverse-engineer
+it from scratch.
+
+
+
+
+                                                                                       Tell me more about the esp32 and HomeKit
+
+
+
+
+Worked for 8s
+The ESP32 is particularly interesting because it can become a native HomeKit accessory, rather
+than requiring a server that bridges it to HomeKit.
+
+
+The ESP32-S3
+
+                          The board you've ordered is essentially a tiny computer.
+                                 Dual-core 240 MHz processor
+                                 8 MB flash storage
+                                 8 MB PSRAM
+                                 2.4 GHz Wi-Fi
+                                 Bluetooth LE
+                                 UART, SPI and I²C interfaces
+                                                          FreeRTOS
+
+                              It boots directly into our C++ firmware. There's no Linux installation or operating system to maintain.
+
+
+                              HomeSpan
+                              HomeSpan is an open-source C++ implementation of Apple's HomeKit Accessory Protocol (HAP).
+
+                              It handles:
+
+                                    Encrypted communication
+                                    Device discovery
+                                    Apple Home pairing
+                                    Wi-Fi connectivity
+                                    State synchronization
+                                    HomeKit services and characteristics
+
+                              It explicitly supports the ESP32-S3.      GitHub
+
+
+
+
+                              How everything communicates
+
+
+
+                                             iPhone                                                              HomePod
+                                         Apple Home
+                                                                                     Siri                          Home hub
+
+
+
+
+                                                              Home Wi-Fi · Encrypted HAP
+
+
+
+                                                                                 ESP32-S3
+
+                                                     HomeSpan library                              Our C++ code
+
+
+
+
+                                                                 Sauna controller interface
+
+                              No GCP. No MQTT. No Homebridge. No custom backend or subscription.
+
+                              Your HomePod or Apple TV provides access when you're away from home.            Apple Support
+
+
+
+
+                              What we could expose to HomeKit
+
+
+                                Sauna
+
+
+
+                                    136°F                                                  Heating
+
+                                    Current temperature                                    Sauna status
+
+
+
+
+                                    Closed                                                 On
+                                    Sauna door                                             Interior lights
+
+
+                                Conceptual accessory layout, dependent on available controller data.
+
+
+
+                              HomeKit has standardized services for switches, thermostats, temperature sensors, contact sensors
+                              and lights. We could combine several of these into one accessory.
+
+
+                              How simple is the code?
+                              For example, this creates a virtual HomeKit switch that we could test without connecting anything
+                              to the sauna.
+
+
+                                cpp
+
+
+                                #include "HomeSpan.h"
+
+
+                                void setup() {
+                                       homeSpan.begin(Category::Switches, "Sauna Test");
+
+
+                                       new SpanAccessory();
+
+
+                                       new Service::AccessoryInformation();
+                                       new Characteristic::Identify();
+
+
+                                       new Service::Switch();
+                                       new Characteristic::On(false);
+                                }
+
+
+                                void loop() {
+                                       homeSpan.poll();
+                                }
+
+
+
+                              That's essentially enough to define the accessory. After provisioning Wi-Fi and pairing with HomeKit,
+                              you'd see a functional virtual switch in your Home app.
+
+                              Our eventual firmware would connect its actions to a verified sauna interface, with the original controller
+                              retaining authority over heating and safety.
+
+
+                              How I'd organize our firmware
+
+                                text
+
+
+                                src/
+                                ├── main.cpp
+                                ├── homekit.cpp
+                                ├── sauna_protocol.cpp
+                                ├── sauna_state.cpp
+                                ├── safety.cpp
+                                └── config.h
+
+
+
+                              I'd keep the HomeKit integration completely decoupled from the sauna communication protocol.
+
+                              When your ESP32 arrives, we can get it paired to your iPhone immediately, before we've even
+                              figured out the sauna protocol. We can simulate temperature readings and start testing the entire
+                              software architecture on your desk.
+
+
+
+
+Get responses
+tailored to you                                                        ChatGPT is AI and can make mistakes.
+
+Log in to get answers based
+on saved chats, plus create
+images and upload files.
+
+
+               Log in                  This conversation is read-only.
+

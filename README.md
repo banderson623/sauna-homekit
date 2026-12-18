@@ -1,0 +1,52 @@
+# sauna-homekit
+
+Connect our infrared sauna (likely a **Hongyuan HY-Y350**, 3-person corner model) to Apple Home
+with an **ESP32-S3** running **[HomeSpan](https://github.com/HomeSpan/HomeSpan)**. No bridge, no cloud.
+A HomePod or Apple TV gives remote access.
+
+The sauna's own controller stays in charge of heating, the thermostat, the timer and safety.
+The ESP32 is a second, optional controller: if it crashes, loses Wi-Fi or is unplugged, the
+original keypad keeps working as before.
+
+```
+        Apple Home / Siri / Watch
+                  │  Wi-Fi (encrypted HAP)
+                  ▼
+   ┌──────────────────────────────┐
+   │ ESP32-S3 + HomeSpan firmware │
+   └──────────────┬───────────────┘
+                  │  isolated interface (TBD)
+Original keypad ──┤ CTRL harness
+                  ▼
+        Main control box (roof)
+      thermostat · timer · safety
+                  │
+        HT1  HT2  HT3  HT4  heaters (never touched)
+```
+
+## Phases
+
+1. **Discovery**: identify the CTRL connector pinout, voltages and protocol (UART? RS-485? something else?)
+   by passively watching keypad ↔ control box traffic.
+2. **Monitoring**: show temperature, heating state and time left in HomeKit (read-only).
+3. **Control**: add start/stop, but only through a supported, interlocked path. See [docs/safety.md](docs/safety.md).
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| [docs/background.md](docs/background.md) | What we know so far and how we got here |
+| [docs/hardware.md](docs/hardware.md) | Parts list and what not to buy yet |
+| [docs/protocol.md](docs/protocol.md) | Living spec for the CTRL interface |
+| [docs/safety.md](docs/safety.md) | Ground rules for touching the sauna |
+| [docs/log.md](docs/log.md) | Dated lab notebook |
+| [docs/reference/](docs/reference/) | The original ChatGPT research conversation (PDF + text) |
+| [discovery/captures/](discovery/captures/) | Raw logic analyzer captures, one file per experiment |
+| [discovery/analysis/](discovery/analysis/) | Python scripts for decoding captures |
+| [firmware/homekit/](firmware/homekit/) | PlatformIO project for the HomeKit accessory |
+
+## Tooling (Mac)
+
+- [PlatformIO](https://platformio.org/) for firmware (`brew install platformio`)
+- [PulseView](https://sigrok.org/wiki/PulseView) for logic analyzer captures
+- [HomeSpan](https://github.com/HomeSpan/HomeSpan) for HomeKit, pulled in by PlatformIO

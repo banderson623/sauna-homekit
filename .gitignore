@@ -1,0 +1,10 @@
+.DS_Store
+
+# PlatformIO
+.pio/
+.vscode/
+
+# Python
+__pycache__/
+.venv/
+*.pyc
