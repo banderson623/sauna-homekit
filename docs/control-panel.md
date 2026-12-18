@@ -64,8 +64,28 @@ From the TM1628 datasheet (check details against the real capture):
 - **Control (phase 3): "press" the panel's own buttons instead of talking on the bus.** Sending fake key
   data on DIO would fight the real TM1628. A cleaner option is an optocoupler wired across each button
   we need (probably ON/OFF and the ▲/▼ keys), in parallel with the real button. The roof controller sees a normal press
-  and keeps all its own logic and limits. Whether this works depends on what kind of buttons sit behind the glass.
+  and keeps all its own logic and limits. The buttons are **membrane switches** (confirmed 12/18/26), which suits this well: see below.
   The [safety.md](safety.md) rules still apply, including local arming before remote start.
+
+## Buttons: membrane switches
+
+A membrane button is just two conductive layers that touch when pressed: a plain contact closure.
+On a TM1628 each button connects one key-scan output (a `KS`/`SEG` pin) to one key input (`K1` or `K2`)
+while it's held. The chip scans the matrix and reports the press when the roof controller reads keys (`0x42`).
+
+So an electronic "press" just needs a switch wired **in parallel** with the membrane button, closing the same two lines:
+- **PhotoMOS relay** (solid-state relay with a MOSFET output, e.g. Panasonic AQY21x or Toshiba TLP222A family): either polarity,
+  very low leakage. Best choice.
+- **PC817-style optocoupler**: cheaper, but polarity matters (collector to the KS/SEG side, emitter to the K side).
+
+Either one also isolates the ESP32 from the panel: the ESP32 only lights an LED inside the package.
+Only the buttons we need get one: ON/OFF, temp ▲/▼, time ▲/▼, maybe SET and the lights.
+
+Still to find out: **where the membrane connects to the PCB.** It's usually a flat flexible tail plugged into a
+connector or soldered to pads on the front side of the board. If we can get to that tail or its pads, we solder
+the switches there. Otherwise we trace each button to the TM1628's K1/K2 and KS pins and solder there.
+Capturing key-scan replies while holding each button (experiment in [protocol.md](protocol.md))
+tells us which K/KS pair each button uses.
 
 ## Tapping the spare cable
 
@@ -96,7 +116,7 @@ With the sauna **unplugged**:
 2. With a multimeter on continuity, match each connector pin to the TM1628's VDD, GND, STB, CLK
    and DIO pins (use the pinout in the TM1628 datasheet). Note which pin doesn't match.
 3. If it's easy without damage, peel enough glue to read the pin labels. Not required.
-4. Look at a button from the back. Is it a tactile switch, a membrane, or a touch pad? (Decides the phase 3 approach.)
+4. ~~Button type~~ Membrane. Now find where the membrane's contacts reach the PCB (see below). Don't peel the membrane.
 5. Find where the gray spare's other end goes, and continuity-test its pins against the panel connector (see above).
 
 With the sauna **powered**, panel plugged in:

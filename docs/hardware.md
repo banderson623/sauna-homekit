@@ -47,6 +47,8 @@ Wait until we know the CTRL connector and its electrical characteristics:
 
 ## Possible later additions
 
+- PhotoMOS relays (AQY21x / TLP222A family) or PC817 optocouplers, one per button we want to "press" (phase 3).
+  A handful of PC817s is cheap enough to try on the bench now.
 - Magnetic door sensor (~$5): extra door status, **not** a substitute for a real interlock
 - Temperature sensor rated for sauna heat (~$8), if the controller won't report temperature
 
