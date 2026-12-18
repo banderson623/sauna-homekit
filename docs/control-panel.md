@@ -80,7 +80,7 @@ TM16xx controllers often share CLK and DIO across chips and give each chip its o
 be a second keypad port. If its STB is separate from the panel's, the roof controller talks to the spare
 port on its own turn. The ESP32 can then act as a whole second TM1628 there, answering key reads with no
 conflict and never touching the real panel's traffic. That only helps if the roof controller actually
-reads keys on that port. The capture will show it: look for `0x42` reads with STB activity on the spare.
+reads keys on that port. How to check: [validate-option-a.md](validate-option-a.md).
 
 **B. Inline proxy on DIO (works on any wiring).**
 Cut DIO between the roof controller and the panel and route it through the ESP32 side:
