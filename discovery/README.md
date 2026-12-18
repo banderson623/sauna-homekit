@@ -9,6 +9,6 @@ Plan:
 4. Decode with scripts in `analysis/` and write findings back into `protocol.md`.
 5. Later, port capture to the ESP32 (RMT peripheral) with a small web dashboard.
 
-- `captures/`: raw files named `YYYY-MM-DD_<experiment>.sr` or `.csv`, with a line in
+- `captures/`: raw files named `YYYY-MM-DD_<experiment>.kvdat` plus a `.csv` export, with a line in
   [../docs/log.md](../docs/log.md) for each.
 - `analysis/`: Python (`packet_parser.py`, `checksum_analysis.py`, ...) as we need them.
