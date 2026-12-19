@@ -26,6 +26,7 @@ Expected: VDD (5 V), GND, STB, CLK, DIO, and one unknown.
 
 **Two STB lines**, shared CLK (and presumably shared DIO). Display writes go to both STBs at once.
 Key reads (6 bytes: `0x42` + 5) alternate: STB a, then STB b, every ~20.6 ms.
+The display is rewritten to both every ~103 ms, whether or not anything changed.
 Details: [2026-12-19_spare-connector-2.md](../discovery/captures/2026-12-19_spare-connector-2.md).
 
 ## Signal type
