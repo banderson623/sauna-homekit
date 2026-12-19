@@ -35,7 +35,11 @@ Ruled out by the photos: UART, RS-485, TM1637 (2-wire).
 
 ## Clock rate
 
-Measured: _TBD_. The TM1628 allows up to about 1 MHz, so sample the LA1010 at 16 MHz or more.
+Measured: _TBD_. The TM1628 allows up to about 1 MHz, so sample the LA1010 at 10 MHz or more.
+
+Tentative, from the first (noisy) spare-connector capture on 12/19/26: the controller refreshes about every
+**20.6 ms**, each refresh lasting **~3 ms** in two phases of ~1.4 ms and ~1.5 ms. Pulses inside a burst are a few µs wide,
+so the clock looks like ~100–200 kHz, not 1 MHz. Confirm on a clean capture.
 
 ## Experiments
 

@@ -11,4 +11,6 @@ Plan:
 
 - `captures/`: raw files named `YYYY-MM-DD_<experiment>.kvdat` plus a `.csv` export, with a line in
   [../docs/log.md](../docs/log.md) for each.
-- `analysis/`: Python (`packet_parser.py`, `checksum_analysis.py`, ...) as we need them.
+- `analysis/`: Python scripts.
+  - `kvdat.py`: reads KingstVIS `.kvdat` files directly (no CSV export needed), prints a per-channel
+    summary or an ASCII waveform: `python3 discovery/analysis/kvdat.py FILE [START_US END_US]`.

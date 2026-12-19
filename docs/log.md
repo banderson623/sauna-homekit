@@ -2,6 +2,14 @@
 
 Newest first. Note what was tried, what was seen, and links to captures or photos.
 
+## 12/19/26
+
+- First LA1010 capture, on the spare connector with the sauna plugged in
+  ([notes](../discovery/captures/2026-12-19_spare-connector-idle.md)). Wrote `discovery/analysis/kvdat.py`
+  to read KingstVIS files. Activity every ~20.6 ms in ~3 ms bursts with two phases (looks like display write
+  then key read), but the lines idle low and are full of sub-µs glitches: probably no common ground, or the
+  spare isn't driven and we're seeing crosstalk. Next: find GND, measure DC voltages, recapture with the pin map written down.
+
 ## 12/18/26
 
 - Decided: control by emulating the TM1628's key reply on the bus, not relays across the buttons.
