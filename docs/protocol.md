@@ -22,6 +22,12 @@ Expected: VDD (5 V), GND, STB, CLK, DIO, and one unknown.
 - Connector: 6-pin, JST-style, pitch _TBD_ (2.5 mm XH or 2.0 mm PH)
 - Ground shared with mains? (measure before connecting anything):
 
+## Bus layout (12/19/26)
+
+**Two STB lines**, shared CLK (and presumably shared DIO). Display writes go to both STBs at once.
+Key reads (6 bytes: `0x42` + 5) alternate: STB a, then STB b, every ~20.6 ms.
+Details: [2026-12-19_spare-connector-2.md](../discovery/captures/2026-12-19_spare-connector-2.md).
+
 ## Signal type
 
 **TM1628 3-wire serial** (confirmed by the chip, waiting on a capture):
@@ -37,7 +43,10 @@ Ruled out by the photos: UART, RS-485, TM1637 (2-wire).
 
 Measured: _TBD_. The TM1628 allows up to about 1 MHz, so sample the LA1010 at 10 MHz or more.
 
-Tentative, from the first (noisy) spare-connector capture on 12/19/26: the controller refreshes about every
+From the second (clean) capture on 12/19/26: ~5.8 µs per clock during display writes (~170 kHz), ~10 µs during
+key reads with 30–70 µs pauses between bytes.
+
+Earlier, from the first (noisy) capture: the controller refreshes about every
 **20.6 ms**, each refresh lasting **~3 ms** in two phases of ~1.4 ms and ~1.5 ms. Pulses inside a burst are a few µs wide,
 so the clock looks like ~100–200 kHz, not 1 MHz. Confirm on a clean capture.
 

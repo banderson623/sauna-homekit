@@ -21,6 +21,12 @@ the real panel's traffic. It only works if all of these are true:
          │         │      STB2? ───────────┘  (ESP32 pretends to be a TM1628 here)
 ```
 
+## Status (12/19/26)
+
+From the [second capture](../discovery/captures/2026-12-19_spare-connector-2.md): Q1 **yes**, Q3 **yes** (two STBs),
+Q4 **yes**, Q5 **key reads happen** on both STBs. Whether the controller acts on presses from the empty
+position is still to prove (test 5 or test 6).
+
 ## A free clue: the sauna works today with the spare unplugged
 
 If CLK and DIO are shared and the controller read keys on a separate STB2, then today nothing would answer

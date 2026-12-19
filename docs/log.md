@@ -4,6 +4,10 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/19/26
 
+- Second capture with a common ground: clean ([notes](../discovery/captures/2026-12-19_spare-connector-2.md)).
+  **The controller drives two STB lines**: it writes the same display to both and reads keys from each
+  every ~20.6 ms. It's built for two panels, and one position is empty, which is what second-panel emulation needs.
+  CLK ~170 kHz on writes, slower on key reads. Next: capture DIO too, and find which STB is the real panel.
 - First LA1010 capture, on the spare connector with the sauna plugged in
   ([notes](../discovery/captures/2026-12-19_spare-connector-idle.md)). Wrote `discovery/analysis/kvdat.py`
   to read KingstVIS files. Activity every ~20.6 ms in ~3 ms bursts with two phases (looks like display write
