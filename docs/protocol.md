@@ -40,6 +40,26 @@ Details: [2026-12-19_spare-connector-2.md](../discovery/captures/2026-12-19_spar
 
 Ruled out by the photos: UART, RS-485, TM1637 (2-wire).
 
+## Prior art
+
+[BlockThor/TM1628](https://github.com/BlockThor/TM1628) (read 12/19/26): a small Arduino driver from 2012 for
+TM1628 DVD front panels. It plays the **master** (our roof box's role), so it's a reference for the bench rig,
+not for emulating the panel.
+
+- **Agrees with our captures:** key read is `0x42` then 5 bytes (our 48-clock frames), and display RAM is
+  14 bytes. It writes one byte at a time (`0x44` + `0xC0|addr` + byte). Our roof box sends
+  8 + 8 + 120 + 8 clocks instead, which looks like display mode, `0x40` (auto-increment), `0xC0` + 14 bytes,
+  then display control (`0x8x`). Confirm when DIO is decoded.
+- **Wiring is board-specific:** on its DVD board, each even RAM address holds one *segment* (a–g) and the bit
+  picks the *digit*. That's the reverse of the datasheet's usual layout. Our panel could be wired either way,
+  so map it from captures (the F/C toggle helps).
+- **Don't copy its key decoding:** `getButtons()` ORs the 5 reply bytes into one byte, shifted by 0–4 bits, so
+  different keys can land on the same bit. Keep all 5 bytes.
+- **No timing delays:** it bit-bangs at full speed. That's fine on a 16 MHz AVR, but an ESP32 would clock
+  faster than the TM1628 allows. Our roof box runs ~5.8–10 µs per clock.
+- **License:** the driver has no license, and its font header is GPLv3. Read it, but don't copy code into this
+  MIT repo.
+
 ## Clock rate
 
 Measured: _TBD_. The TM1628 allows up to about 1 MHz, so sample the LA1010 at 10 MHz or more.

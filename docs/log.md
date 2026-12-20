@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/19/26
 
+- Read [BlockThor/TM1628](https://github.com/BlockThor/TM1628), an Arduino driver that plays the master. It
+  matches our frame sizes (`0x42` + 5 bytes, 14 bytes of RAM). Useful for the bench rig, not for panel
+  emulation. Notes and caveats are in [protocol.md](protocol.md#prior-art).
 - Second capture with a common ground: clean ([notes](../discovery/captures/2026-12-19_spare-connector-2.md)).
   **The controller drives two STB lines**: it writes the same display to both and reads keys from each
   every ~20.6 ms. It's built for two panels, and one position is empty, which is what second-panel emulation needs.
