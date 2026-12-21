@@ -11,14 +11,16 @@ struct SaunaModel {
   bool interiorLight = false;
   int interiorColor = 0;  // index into INTERIOR_HUES, the order the panel button steps through
   bool exteriorLight = false;
-  uint32_t durationS = 30 * 60;
-  uint32_t remainingS = 0;
+  uint32_t remainingS = 0;  // turns the heat off when it runs out
   bool armed = true;     // simulated; the real one needs a local arming step
 
   void start();
   void stop();
   void simulate();  // call every loop()
 };
+
+// A session runs until it's turned off, but never longer than this
+const uint32_t SESSION_S = 2 * 60 * 60;
 
 // Hues (degrees) of the interior light's colors in button order. A guess until we note the real ones.
 const int INTERIOR_HUES[] = {0, 30, 60, 120, 180, 240, 300};

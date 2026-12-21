@@ -39,7 +39,7 @@ struct SaunaThermostat : Service::Thermostat {
   }
 };
 
-// The panel's "IR heating panels on" button. Starts a session for the timer's minutes.
+// The panel's "IR heating panels on" button. Runs until turned off, or SESSION_S at most.
 struct SaunaPower : Service::Switch {
   SpanCharacteristic *on;
 
@@ -119,41 +119,6 @@ struct SaunaColorLight : Service::LightBulb {
     if ((int)hue->getVal<float>() != h || saturation->getVal<float>() != 100) {
       hue->setVal(h);
       saturation->setVal(100);
-    }
-  }
-};
-
-// Timer: HomeKit has no timer service, and the Home app only shows a countdown on water valves.
-// So it's a Fan that always reads on, whose speed is minutes (1-60). Like the panel's timer
-// it only sets the session length; while the IR heaters run it counts down and changing it
-// changes the time left. Turning the tile off is ignored.
-struct SaunaTimer : Service::Fan {
-  SpanCharacteristic *active, *minutes;
-
-  SaunaTimer() : Service::Fan() {
-    new Characteristic::ConfiguredName("Timer");
-    active = new Characteristic::Active(1);
-    minutes = (new Characteristic::RotationSpeed(sauna.durationS / 60))->setRange(0, 60, 1);
-  }
-
-  boolean update() override {
-    int m = minutes->getNewVal();
-    if (minutes->updated() && m > 0) {
-      sauna.durationS = m * 60;
-      if (sauna.heating) {
-        sauna.remainingS = m * 60;
-      }
-    }
-    return true;
-  }
-
-  void loop() override {
-    int m = sauna.heating ? (sauna.remainingS + 59) / 60 : sauna.durationS / 60;
-    if (active->getVal() != 1) {
-      active->setVal(1);
-    }
-    if (minutes->getVal() != m) {
-      minutes->setVal(m);
     }
   }
 };

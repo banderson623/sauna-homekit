@@ -19,6 +19,7 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   "No Response". Removing it in the Home app left the board still paired (`sf=0` in its Bonjour record),
   so it wouldn't show up to add again. `U` cleared the pairing but the Home app still didn't offer it;
   `H` (new accessory ID) did, and it paired and works. New services go at the end.
+- Dropped the timer tile: the IR Heaters switch now stays on until it's turned off, with a 2-hour cap.
 
 ## 12/19/26
 

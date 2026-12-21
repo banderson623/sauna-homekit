@@ -11,8 +11,8 @@ void SaunaModel::start() {
     return;
   }
   heating = true;
-  remainingS = durationS;
-  Serial.printf("Sauna: heat on for %lu min\n", (unsigned long)(durationS / 60));
+  remainingS = SESSION_S;
+  Serial.println("Sauna: heat on");
 }
 
 void SaunaModel::stop() {
@@ -22,7 +22,7 @@ void SaunaModel::stop() {
 }
 
 // Runs once a second: temperature drifts toward the target (heating) or ambient (off),
-// and the timer turns the heat off when it runs out.
+// and the heat goes off when the session runs out.
 void SaunaModel::simulate() {
   static uint32_t last = millis();
   if (millis() - last < 1000) {
