@@ -112,7 +112,7 @@ Each display refresh: `03`, `40`, `C0` + 14 bytes of RAM, `8A`. Only even addres
 
 | RAM address | Holds | Evidence |
 | --- | --- | --- |
-| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = **POWER** LED (always on with mains, confirmed on the panel), bit 3 = on in SET mode, bit 2 = **HEATING** LED (lit by ON/OFF, confirmed on the panel) | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
+| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = **POWER** LED (always on with mains, confirmed on the panel), bit 3 = **PROGRAM** LED (lit in SET mode, confirmed), bit 2 = **HEATING** LED (lit by ON/OFF, confirmed on the panel) | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
 | 2 | always `00` so far (temperature hundreds digit, blank below 100?) | |
 | 4, 6 | temperature tens and ones | see map below |
 | 8, 10 | timer tens and ones | `7D 3F` = 90 (panel confirmed) |
@@ -124,7 +124,7 @@ a digit, and agrees with °F ↔ °C, is bit 0 = g, 1 = c, 2 = d, 3 = e, 4 = b, 
 (bits 0 and 3 swapped, which would have read 79).
 **Timer digits** are wired differently again (both positions the same). Confirmed on the panel 12/21/26:
 `3F` = 0, `1C` = 7, `7F` = 8, `7D` = 9 ([capture 6](../discovery/captures/2026-12-21_capture-6-timer-down.md)).
-So bit 6 = g, bit 1 = e, bit 3 = b (from `75` = 5 in SET mode, if that reading is right), bits 2 and 4 = a and c in some order, and bits 0 and 5 = d and f in some order. Seeing
+So bit 6 = g, bit 1 = e, bit 3 = b (from `75` = 5 in SET mode, confirmed on the panel), bits 2 and 4 = a and c in some order, and bits 0 and 5 = d and f in some order. Seeing
 1–6 on the timer (a real session counting down will do it) settles the rest. Firmware can decode with a
 lookup table of seen bytes until then. After Time ▲ from 90 the timer showed `3F 3F` (00), so it wraps.
 
