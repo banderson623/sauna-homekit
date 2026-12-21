@@ -2,6 +2,16 @@
 
 Newest first. Note what was tried, what was seen, and links to captures or photos.
 
+## 12/21/26
+
+- First firmware on the ESP32-S3 (simulated only, nothing wired to the sauna). One "Sauna" accessory:
+  Thermostat (Off/Heat, target 104–149°F), LightBulb, and a Valve as the session timer, since HomeKit has
+  no timer service ([firmware README](../firmware/homekit/README.md)). Builds, flashes, boots with heat off.
+- pioarduino's "stable" platform moved to Arduino core 4.0 (ESP-IDF 6), which drops the mbedtls headers
+  HomeSpan 2.1.8 needs. Pinned the platform to core 3.3.13 (release `55.03.313`).
+- The board enumerates twice on the Mac: CH343 UART (`USB Single Serial`, where the serial log appears) and
+  native USB (`USB JTAG/serial debug unit`).
+
 ## 12/19/26
 
 - Read [BlockThor/TM1628](https://github.com/BlockThor/TM1628), an Arduino driver that plays the master. It
