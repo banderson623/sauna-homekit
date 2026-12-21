@@ -11,6 +11,13 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   HomeSpan 2.1.8 needs. Pinned the platform to core 3.3.13 (release `55.03.313`).
 - The board enumerates twice on the Mac: CH343 UART (`USB Single Serial`, where the serial log appears) and
   native USB (`USB JTAG/serial debug unit`).
+- Home app feedback: a `Valve` timer is filed under "Water" with a faucet icon, so the timer is now a `Fan`
+  whose speed is minutes. The panel works as set temp, set timer, then a separate "IR heating panels on"
+  button, so that's now its own `Switch` and the thermostat is fixed at Heat. Interior light steps through
+  colors on its button (long press = off), so it's a hue light that snaps to the panel's colors.
+- Adding a service in the middle shifted HomeSpan's characteristic numbers, and every tile went to
+  "No Response". Removing it in the Home app left the board still paired (`sf=0` in its Bonjour record),
+  so it wouldn't show up to add again. Fix: `U` in the CLI, then pair again. New services go at the end.
 
 ## 12/19/26
 

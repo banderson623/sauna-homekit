@@ -59,6 +59,15 @@ pio device monitor -p /dev/cu.usbmodem5C940979911
 4. The services arrive grouped as one tile. Long-press → settings → **Show as Separate Tiles**
    to give each one its own tile.
 
+**Changing the services.** HomeSpan numbers characteristics in the order they're created, and the
+Home app caches those numbers. Adding a service in the middle (or removing or reordering one)
+shifts them, and the whole accessory shows "No Response" even though the board is fine. Add new
+services at the end, or unpair and pair again.
+
+**Pairing again.** Removing the accessory in the Home app doesn't always clear the pairing on the
+board, and then it won't show up under Add Accessory. Type `U` in the serial monitor to delete the
+board's pairings (Wi-Fi is kept), then add it again.
+
 Change the setup code with the `S` CLI command before this goes on the real sauna, and keep it out of
 git. Type `?` in the monitor for the rest of HomeSpan's commands, or `E` to erase all settings and
 start over. See the [HomeSpan docs](https://github.com/HomeSpan/HomeSpan/tree/master/docs).
