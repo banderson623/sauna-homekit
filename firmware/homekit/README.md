@@ -7,30 +7,42 @@ on the desk before the TM1628 protocol is understood.
 ## Accessory model
 
 One accessory named **Sauna**: see the temperature, turn the IR heating panels on and off (Heat), and run
-the two lights. The sauna always heats to its maximum, 153°F (to confirm on the panel), so there's no
+the two lights. The sauna always heats to its maximum, 158°F (70°C, from the owner's manual), so there's no
 target to set.
 
 | Home app tile | HomeKit service | Notes |
 | --- | --- | --- |
 | Temperature | `TemperatureSensor` | Current temperature only. A Thermostat would offer a target, and we don't want one. |
-| Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Stays on until turned off, for 2 hours at most. |
+| Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Shows Heating while the panel's HEATING LED is lit and Idle while it cycles off at the target. A session lasts until Heat is turned off or the panel's 90-minute timer runs out. |
 | Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. The board's RGB LED (GPIO 38; 48 on some boards) shows the same color. |
 | Exterior Light | `LightBulb` | On/off. |
 | Sauna Ready | `OccupancySensor` | Turns on once Heat is on and it's past 130°F. Turn on its notifications in the tile's settings to get a "Sauna Ready" alert. |
 
-**No timer tile.** A session runs until Heat is turned off, with a 2-hour cap
-(`SESSION_S` in `SaunaModel.h`) as a backstop. HomeKit has no timer service; we tried a `Valve`
-(filed under "Water" with a faucet icon) and a `Fan` whose speed was minutes, and neither felt right.
-Once the bus is wired up, the sauna's own timer still applies and may end the session sooner.
+**No timer tile.** A session runs until Heat is turned off or the panel's own timer, 90 minutes at most,
+reaches 00 (`SESSION_MIN` in `SaunaModel.h`). HomeKit has no timer service; we tried a `Valve` (filed
+under "Water" with a faucet icon) and a `Fan` whose speed was minutes, and neither felt right.
 
-**Simulation.** Once a second the temperature moves toward 153°F while heating and toward 70°F
-when off (time constant 5 min). After 2 hours the heat turns off. It always boots **off**, with no restart after power loss
+**Simulation.** Once a second, while a session is on, the simulated heaters cycle to hold 158°F and the
+temperature follows (time constant 5 min); otherwise it drifts back toward 70°F. The timer ends the
+session after 90 minutes. Heat always boots **off**, with no restart after power loss
 ([safety.md](../../docs/safety.md) #6).
 
-**What comes later.** [`SaunaModel`](src/SaunaModel.h) is the one place the state lives.
-The services in [`SaunaServices.h`](src/SaunaServices.h) only copy it to and from HomeKit. When the
-bus is decoded, `simulate()` gets replaced by readings from the panel, and `start()` sends a key press
-only when `armed` is set by a local arming step at the sauna (safety.md #5).
+**What comes later.** [`SaunaModel`](src/SaunaModel.h) is the one place the state lives, split by
+where it will come from ([protocol.md](../../docs/protocol.md)):
+
+| Field | Source once the bus is wired |
+| --- | --- |
+| `currentC` | Display RAM 4/6 (temperature digits), unit from RAM 0 bit 6 (°F) / bit 5 (°C) |
+| `heatersOn` | HEATING LED, RAM 0 bit 2 |
+| `timerMin` | Display RAM 8/10 (timer digits, lookup table) |
+| `delayedStart` | PROGRAM LED, RAM 0 bit 3: the panel's own SET auto-start is pending |
+| `sessionOn`, lights, `interiorColor` | Not on the display. Tracked from our own key presses |
+
+`simulate()` gets replaced by a reader of the display frames, and `start()` sends a key press only when
+`armed` is set by a local arming step at the sauna (safety.md #5). The panel's buttons only step:
+ON/OFF goes panel on → heating → off, and Light C steps through colors, so pressing them from here means
+tracking where the panel is. Because the light buttons leave no trace on the display, someone pressing
+them at the sauna will put the Home app out of step.
 
 ## Build and flash
 

@@ -10,34 +10,34 @@ void SaunaModel::start() {
     Serial.println("Sauna: not armed, ignoring start");
     return;
   }
-  heating = true;
-  remainingS = SESSION_S;
+  sessionOn = true;
+  timerMin = SESSION_MIN;
   Serial.println("Sauna: heat on");
 }
 
 void SaunaModel::stop() {
-  heating = false;
-  remainingS = 0;
+  sessionOn = false;
+  timerMin = 0;
   Serial.println("Sauna: heat off");
 }
 
-// Runs once a second: temperature drifts toward the target (heating) or ambient (off),
-// and the heat goes off when the session runs out.
+// Stands in for the panel once a second: the heaters cycle to hold the target, the temperature
+// follows, and the timer ends the session at 00 like the real one.
 void SaunaModel::simulate() {
   static uint32_t last = millis();
+  static int seconds = 0;
   if (millis() - last < 1000) {
     return;
   }
   last += 1000;
 
-  float goal = heating ? TARGET_C : AMBIENT_C;
+  heatersOn = sessionOn && currentC < TARGET_C - (heatersOn ? 0 : 1);
+  float goal = heatersOn ? TARGET_C + 2 : AMBIENT_C;
   currentC += (goal - currentC) / HEAT_TIME_CONSTANT_S;
 
-  if (heating) {
-    if (remainingS > 0) {
-      remainingS--;
-    }
-    if (remainingS == 0) {
+  if (sessionOn && ++seconds >= 60) {
+    seconds = 0;
+    if (--timerMin <= 0) {
       stop();
     }
   }

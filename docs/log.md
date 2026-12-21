@@ -42,6 +42,10 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   which goes under Climate. Another re-pair.
 - Added "Sauna Ready", an occupancy sensor that turns on at 130°F with the heat on, for a Home app notification.
   HomeKit can't show a forecast time. Added at the end of the service list, so no re-pair.
+- Reshaped `SaunaModel` around the decoded bus ([protocol.md](protocol.md)): panel fields (`currentC`, `heatersOn`,
+  `timerMin`, `delayedStart`) vs. ones we can only track ourselves (`sessionOn`, lights). From the manual: target
+  max is 158°F, not 153°F, and the panel timer caps a session at 90 min, so the 2-hour session can't happen.
+  The Heat tile now shows Idle while the heaters cycle off at the target. Still simulation only.
 
 ## 12/21/26
 

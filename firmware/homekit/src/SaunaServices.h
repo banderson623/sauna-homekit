@@ -23,7 +23,8 @@ struct SaunaTemperature : Service::TemperatureSensor {
 };
 
 // The panel's "IR heating panels on" button. A HeaterCooler (Heat mode only, no target) so the
-// Home app files it under Climate instead of "Other". Runs until turned off, or SESSION_S at most.
+// Home app files it under Climate instead of "Other". Runs until turned off or the panel's
+// timer reaches 00 (SESSION_MIN). Shows Heating while the HEATING LED is lit and Idle while it cycles off.
 struct SaunaHeat : Service::HeaterCooler {
   SpanCharacteristic *active, *state, *current;
 
@@ -45,10 +46,10 @@ struct SaunaHeat : Service::HeaterCooler {
   }
 
   void loop() override {
-    if (active->getVal() != sauna.heating) {
-      active->setVal(sauna.heating);
+    if (active->getVal() != sauna.sessionOn) {
+      active->setVal(sauna.sessionOn);
     }
-    int s = sauna.heating ? 2 : 0;  // heating, inactive
+    int s = !sauna.sessionOn ? 0 : sauna.heatersOn ? 2 : 1;  // inactive, heating, idle
     if (state->getVal() != s) {
       state->setVal(s);
     }
@@ -121,7 +122,7 @@ struct SaunaColorLight : Service::LightBulb {
   }
 };
 
-// "Sauna Ready": an occupancy sensor that turns on once the heat is on and it's past READY_C,
+// "Sauna Ready": an occupancy sensor that turns on once a session is on and it's past READY_C,
 // so the Home app can send a notification. HomeKit has no tile that shows a time or forecast.
 struct SaunaReady : Service::OccupancySensor {
   SpanCharacteristic *ready;
@@ -132,7 +133,7 @@ struct SaunaReady : Service::OccupancySensor {
   }
 
   void loop() override {
-    int r = sauna.heating && sauna.currentC >= READY_C;
+    int r = sauna.sessionOn && sauna.currentC >= READY_C;
     if (ready->getVal() != r) {
       ready->setVal(r);
       Serial.printf("Sauna: %s\n", r ? "ready" : "not ready");

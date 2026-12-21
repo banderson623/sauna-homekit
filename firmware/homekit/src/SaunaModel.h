@@ -1,33 +1,37 @@
 #pragma once
 #include <Arduino.h>
 
-// Everything HomeKit shows about the sauna. For now simulate() makes it all up. Later the
-// values come from the TM1628 bus (docs/safety.md #7: trust feedback, not commands) and
-// start() only works after someone arms the sauna at the sauna (#5).
+// Everything HomeKit shows about the sauna, split by where it will come from once the bus is wired
+// (docs/protocol.md). For now simulate() fills in the panel fields. Commands only go out after
+// someone arms the sauna at the sauna (docs/safety.md #5).
 struct SaunaModel {
-  float currentC = 21;
-  bool heating = false;  // boots off every time, no auto-restart after a power cut (#6)
+  // Read from the panel's display RAM (docs/safety.md #7: trust feedback, not commands)
+  float currentC = 21;       // RAM 4/6 digits, in the unit RAM 0 bits 5/6 say
+  bool heatersOn = false;    // HEATING LED, RAM 0 bit 2: heaters on right now, cycles off at target
+  int timerMin = 0;          // RAM 8/10 digits: minutes left in the session
+  bool delayedStart = false; // PROGRAM LED, RAM 0 bit 3: the panel's own SET auto-start is pending
+
+  // Not on the display, so these are what we last asked for
+  bool sessionOn = false;    // ON/OFF pressed to heating. Boots off, no auto-restart (#6)
   bool interiorLight = false;
-  int interiorColor = 0;  // index into INTERIOR_HUES, the order the panel button steps through
+  int interiorColor = 0;     // index into INTERIOR_HUES, the order Light C steps through
   bool exteriorLight = false;
-  uint32_t remainingS = 0;  // turns the heat off when it runs out
-  bool armed = true;     // simulated; the real one needs a local arming step
+  bool armed = true;         // simulated; the real one needs a local arming step
 
   void start();
   void stop();
   void simulate();  // call every loop()
 };
 
-// The sauna always heats to its maximum, 153°F (the panel's limit, to confirm)
-const float TARGET_C = (153 - 32) / 1.8;
+// From the owner's manual: target 67–158°F (25–70°C), timer 0–90 min, counting from the start.
+// The sauna always heats to its maximum, and a session is one full timer.
+const float TARGET_C = 70;
+const int SESSION_MIN = 90;
 
-// "Sauna Ready" turns on once it's this warm with the heat on
+// "Sauna Ready" turns on once it's this warm during a session
 const float READY_C = (130 - 32) / 1.8;
 
-// A session runs until it's turned off, but never longer than this
-const uint32_t SESSION_S = 2 * 60 * 60;
-
-// Hues (degrees) of the interior light's colors in button order. A guess until we note the real ones.
+// Hues (degrees) of the interior light's colors in Light C order. A guess until we note the real ones.
 const int INTERIOR_HUES[] = {0, 30, 60, 120, 180, 240, 300};
 const int INTERIOR_COLORS = sizeof(INTERIOR_HUES) / sizeof(INTERIOR_HUES[0]);
 
