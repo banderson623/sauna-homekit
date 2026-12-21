@@ -5,14 +5,16 @@
 // HomeKit services for the sauna. update() passes Home app changes to the model;
 // loop() copies the model back, so HomeKit always shows what the sauna reports.
 
-// Heater: current temperature, target temperature, Off/Heat.
+// Heater: current and target temperature. The mode is fixed at Heat because the panel has no
+// mode, just a separate button for the IR panels (SaunaPower). The tile shows "Idle" until
+// that's on, then "Heating to ...".
 struct SaunaThermostat : Service::Thermostat {
-  SpanCharacteristic *currentState, *targetState, *current, *target;
+  SpanCharacteristic *currentState, *current, *target;
 
   SaunaThermostat() : Service::Thermostat() {
     new Characteristic::ConfiguredName("Heater");
     currentState = new Characteristic::CurrentHeatingCoolingState(0);
-    targetState = (new Characteristic::TargetHeatingCoolingState(0))->setValidValues(2, 0, 1);  // Off, Heat
+    (new Characteristic::TargetHeatingCoolingState(1))->setValidValues(1, 1);  // Heat only
     current = new Characteristic::CurrentTemperature(sauna.currentC);
     // HomeKit's default target range is 10-38°C, too low for a sauna: 104-149°F
     target = (new Characteristic::TargetTemperature(sauna.targetC))->setRange(40, 65, 0.5);
@@ -23,26 +25,41 @@ struct SaunaThermostat : Service::Thermostat {
     if (target->updated()) {
       sauna.targetC = target->getNewVal<float>();
     }
-    if (targetState->updated()) {
-      if (targetState->getNewVal() == 1) {
-        sauna.start();
-      } else {
-        sauna.stop();
-      }
-    }
     return true;
   }
 
   void loop() override {
     int state = sauna.heating ? 1 : 0;
-    if (targetState->getVal() != state) {
-      targetState->setVal(state);
-    }
     if (currentState->getVal() != state) {
       currentState->setVal(state);
     }
     if (current->timeVal() > 5000 && fabs(current->getVal<float>() - sauna.currentC) >= 0.1) {
       current->setVal(sauna.currentC);
+    }
+  }
+};
+
+// The panel's "IR heating panels on" button. Starts a session for the timer's minutes.
+struct SaunaPower : Service::Switch {
+  SpanCharacteristic *on;
+
+  SaunaPower() : Service::Switch() {
+    new Characteristic::ConfiguredName("IR Heaters");
+    on = new Characteristic::On(false);  // boots off every time (docs/safety.md #6)
+  }
+
+  boolean update() override {
+    if (on->getNewVal()) {
+      sauna.start();
+    } else {
+      sauna.stop();
+    }
+    return true;
+  }
+
+  void loop() override {
+    if (on->getVal() != sauna.heating) {
+      on->setVal(sauna.heating);
     }
   }
 };
@@ -107,45 +124,33 @@ struct SaunaColorLight : Service::LightBulb {
 };
 
 // Timer: HomeKit has no timer service, and the Home app only shows a countdown on water valves.
-// So it's a Fan whose speed is minutes (0-60): set it to choose the session length, and it
-// counts down while the sauna heats. Turning it on starts the heater, and the heater turns it
-// on. Both stop together.
+// So it's a Fan that always reads on, whose speed is minutes (1-60). Like the panel's timer
+// it only sets the session length; while the IR heaters run it counts down and changing it
+// changes the time left. Turning the tile off is ignored.
 struct SaunaTimer : Service::Fan {
   SpanCharacteristic *active, *minutes;
 
   SaunaTimer() : Service::Fan() {
     new Characteristic::ConfiguredName("Timer");
-    active = new Characteristic::Active(0);
+    active = new Characteristic::Active(1);
     minutes = (new Characteristic::RotationSpeed(sauna.durationS / 60))->setRange(0, 60, 1);
   }
 
   boolean update() override {
-    if (minutes->updated()) {
-      int m = minutes->getNewVal();
-      if (m == 0) {
-        sauna.stop();
-        return true;
-      }
+    int m = minutes->getNewVal();
+    if (minutes->updated() && m > 0) {
       sauna.durationS = m * 60;
       if (sauna.heating) {
         sauna.remainingS = m * 60;
-      }
-    }
-    if (active->updated()) {
-      if (active->getNewVal()) {
-        sauna.start();
-      } else {
-        sauna.stop();
       }
     }
     return true;
   }
 
   void loop() override {
-    int on = sauna.heating ? 1 : 0;
-    int m = on ? (sauna.remainingS + 59) / 60 : sauna.durationS / 60;
-    if (active->getVal() != on) {
-      active->setVal(on);
+    int m = sauna.heating ? (sauna.remainingS + 59) / 60 : sauna.durationS / 60;
+    if (active->getVal() != 1) {
+      active->setVal(1);
     }
     if (minutes->getVal() != m) {
       minutes->setVal(m);

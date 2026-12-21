@@ -6,25 +6,24 @@ on the desk before the TM1628 protocol is understood.
 
 ## Accessory model
 
-One accessory named **Sauna** with three services:
+One accessory named **Sauna** that mirrors the panel: set a temperature, set a timer, then press the
+button that turns on the IR heating panels.
 
-| Home app control | HomeKit service | Notes |
+| Home app tile | HomeKit service | Notes |
 | --- | --- | --- |
-| Current temperature, target temperature, heat on/off | `Thermostat` ("Heater") | Modes limited to Off and Heat. Target range set to 40–65°C (104–149°F). |
-| Light | `LightBulb` ("Light") | On/off only. |
-| Timer | `Valve` ("Timer") | Duration setting plus a live countdown. |
+| Heater: current and target temperature | `Thermostat` | Mode fixed at Heat (the panel has no mode). Shows "Idle" until the IR heaters are on. Target range 104–149°F. |
+| IR Heaters | `Switch` | The panel's "IR panels on" button. Starts a session for the timer's minutes. |
+| Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. |
+| Exterior Light | `LightBulb` | On/off. |
+| Timer | `Fan` | Speed = minutes (1–60). Only sets the session length. Counts down while heating. Always reads on. |
 
-**Why a Valve for the timer.** HomeKit has no timer service. A `Valve` is the only built-in service
-the Home app draws with a duration picker (`SetDuration`) and a countdown (`RemainingDuration`), so
-you see "N min remaining" without a custom characteristic. A switch or fan with a custom characteristic
-would need a third-party app (Eve, Controller) to show the time, and the Home app would ignore it.
-
-The timer and the heater are one session: turning either on starts heat for the set duration, turning
-either off stops both, and when the countdown reaches zero the heat goes off. The downside is that the
-tile looks like a water valve.
+**Why a Fan for the timer.** HomeKit has no timer service. The only built-in tile with a countdown is
+a `Valve`, and the Home app files every Valve under "Water" with a faucet icon, which we tried first.
+A Fan's speed slider shows a number, works from Siri and scenes, and sits under Climate. The cost is a
+fan icon and a "%" next to the minutes.
 
 **Simulation.** Once a second the temperature moves toward the target while heating and toward 70°F
-when off (time constant 5 min). Heat always boots **off**, with no restart after power loss
+when off (time constant 5 min). When the timer reaches zero the IR heaters turn off. They always boot **off**, with no restart after power loss
 ([safety.md](../../docs/safety.md) #6).
 
 **What comes later.** [`SaunaModel`](src/SaunaModel.h) is the one place the state lives.
@@ -57,8 +56,8 @@ pio device monitor -p /dev/cu.usbmodem5C940979911
 2. In the Home app: **+ → Add Accessory → More options…**, pick **Sauna**, accept "Uncertified
    Accessory" and enter HomeSpan's default setup code **466-37-726**.
 3. Choose the room (**Garage**). The device can't choose its own room; the Home app always asks.
-4. The three services arrive grouped as one tile. Long-press → settings → **Show as Separate Tiles**
-   to get Heater, Light and Timer as their own tiles.
+4. The services arrive grouped as one tile. Long-press → settings → **Show as Separate Tiles**
+   to give each one its own tile.
 
 Change the setup code with the `S` CLI command before this goes on the real sauna, and keep it out of
 git. Type `?` in the monitor for the rest of HomeSpan's commands, or `E` to erase all settings and
