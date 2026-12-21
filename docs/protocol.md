@@ -10,12 +10,6 @@ serial bus, with the roof control box as master.
 
 | Pin | Wire color | TM1628 pin (by continuity) | Voltage (idle) | Function |
 | --- | --- | --- | --- | --- |
-| roof → both | `03` | display mode 7 grids × 10 segs | high |
-| roof → both | `40` | write display, auto-increment | high |
-| roof → both | `C0` + 14 bytes | display RAM from address 0 (only even addresses used so far) | high |
-| roof → both | `8A` | display on, brightness 2 | high |
-| roof ↔ STB b | `42` → `00 00 00 00 00` | key read, real panel, no key | high |
-| roof ↔ STB a | `42` → `FF FF FF FF FF` | key read, empty position: nobody answers, DIO pulled up | high |
 | 1 | | | | |
 | 2 | | | | |
 | 3 | | | | |
@@ -24,6 +18,11 @@ serial bus, with the roof control box as master.
 | 6 | | | | |
 
 Expected: VDD (5 V), GND, STB, CLK, DIO, and one unknown.
+
+**Spare gray connector (12/21/26, capture 4):** all wires are the same color. **Pin 1 = GND**, and the
+spare's DIO is live, probably on **pin 6** (first reported as "pin 0 = GND, pin 6 = DIO", then GND corrected to
+pin 1, so DIO's number and the pin count still need confirming). The other pins carry 5 V (probably), STB a
+(the empty slot), STB b (the real panel) and CLK, but which pin is which isn't recorded yet, nor which end is pin 1.
 
 - Connector: 6-pin, JST-style, pitch _TBD_ (2.5 mm XH or 2.0 mm PH)
 - Ground shared with mains? (measure before connecting anything):
@@ -121,3 +120,9 @@ Which bit of the 5-byte key reply each button sets (from the "hold each button" 
 
 | Direction | Bytes | Meaning | Confidence |
 | --- | --- | --- | --- |
+| roof → both | `03` | display mode 7 grids × 10 segs | high |
+| roof → both | `40` | write display, auto-increment | high |
+| roof → both | `C0` + 14 bytes | display RAM from address 0 (only even addresses used so far) | high |
+| roof → both | `8A` | display on, brightness 2 | high |
+| roof ↔ STB b | `42` → `00 00 00 00 00` | key read, real panel, no key | high |
+| roof ↔ STB a | `42` → `FF FF FF FF FF` | key read, empty position: nobody answers, DIO pulled up | high |
