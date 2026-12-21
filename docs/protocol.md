@@ -20,8 +20,7 @@ serial bus, with the roof control box as master.
 Expected: VDD (5 V), GND, STB, CLK, DIO, and one unknown.
 
 **Spare gray connector (12/21/26, capture 4):** all wires are the same color. **Pin 1 = GND**, and the
-spare's DIO is live, probably on **pin 6** (first reported as "pin 0 = GND, pin 6 = DIO", then GND corrected to
-pin 1, so DIO's number and the pin count still need confirming). The other pins carry 5 V (probably), STB a
+spare's DIO is live on **pin 6** (6 pins, numbered 1–6). The other pins carry 5 V (probably), STB a
 (the empty slot), STB b (the real panel) and CLK, but which pin is which isn't recorded yet, nor which end is pin 1.
 
 - Connector: 6-pin, JST-style, pitch _TBD_ (2.5 mm XH or 2.0 mm PH)

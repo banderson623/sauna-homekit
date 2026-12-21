@@ -33,7 +33,7 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - **First capture with DIO, fully decoded** ([notes](../discovery/captures/2026-12-21_capture-4.md)). Wrote
   `discovery/analysis/tm1628.py`. Frames: `03`, `40`, `C0` + 14 bytes, `8A`, and `42` key reads. STB b is the
   real panel (key reply `00`×5). On STB a nobody answers (`FF`×5), which is the slot for second-panel emulation.
-- Capture 4 was taken on the **spare connector** (GND pin 1, DIO probably pin 6), so **the spare's DIO works**. Capture 3's
+- Capture 4 was taken on the **spare connector** (GND pin 1, DIO pin 6), so **the spare's DIO works**. Capture 3's
   dead DIO was a bad clip. The ESP32 can get everything it needs from the spare cable.
 
 ## 12/19/26
