@@ -22,17 +22,21 @@ struct SaunaTemperature : Service::TemperatureSensor {
   }
 };
 
-// The panel's "IR heating panels on" button. Runs until turned off, or SESSION_S at most.
-struct SaunaPower : Service::Switch {
-  SpanCharacteristic *on;
+// The panel's "IR heating panels on" button. A HeaterCooler (Heat mode only, no target) so the
+// Home app files it under Climate instead of "Other". Runs until turned off, or SESSION_S at most.
+struct SaunaHeat : Service::HeaterCooler {
+  SpanCharacteristic *active, *state, *current;
 
-  SaunaPower() : Service::Switch() {
-    new Characteristic::ConfiguredName("IR Heaters");
-    on = new Characteristic::On(false);  // boots off every time (docs/safety.md #6)
+  SaunaHeat() : Service::HeaterCooler() {
+    new Characteristic::ConfiguredName("Heat");
+    active = new Characteristic::Active(0);  // boots off every time (docs/safety.md #6)
+    state = new Characteristic::CurrentHeaterCoolerState(0);
+    (new Characteristic::TargetHeaterCoolerState(1))->setValidValues(1, 1);  // Heat only
+    current = new Characteristic::CurrentTemperature(sauna.currentC);
   }
 
   boolean update() override {
-    if (on->getNewVal()) {
+    if (active->getNewVal()) {
       sauna.start();
     } else {
       sauna.stop();
@@ -41,8 +45,15 @@ struct SaunaPower : Service::Switch {
   }
 
   void loop() override {
-    if (on->getVal() != sauna.heating) {
-      on->setVal(sauna.heating);
+    if (active->getVal() != sauna.heating) {
+      active->setVal(sauna.heating);
+    }
+    int s = sauna.heating ? 2 : 0;  // heating, inactive
+    if (state->getVal() != s) {
+      state->setVal(s);
+    }
+    if (current->timeVal() > 5000 && fabs(current->getVal<float>() - sauna.currentC) >= 0.1) {
+      current->setVal(sauna.currentC);
     }
   }
 };
@@ -66,10 +77,10 @@ struct SaunaLight : Service::LightBulb {
 
 // Interior light: the panel button steps through a fixed set of colors and a long press turns
 // it off, so any color picked in the Home app snaps to the nearest one the panel has.
-// The board's RGB LED (GPIO 48) mirrors it, dimmed.
+// The board's RGB LED (GPIO 38) mirrors it, dimmed.
 struct SaunaColorLight : Service::LightBulb {
   SpanCharacteristic *on, *hue, *saturation;
-  Pixel *led = new Pixel(48);
+  Pixel *led = new Pixel(38);
 
   SaunaColorLight() : Service::LightBulb() {
     led->set(Pixel::HSV(0, 0, 0));

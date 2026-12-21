@@ -6,24 +6,24 @@ on the desk before the TM1628 protocol is understood.
 
 ## Accessory model
 
-One accessory named **Sauna**: see the temperature, turn the IR heating panels on and off, and run
+One accessory named **Sauna**: see the temperature, turn the IR heating panels on and off (Heat), and run
 the two lights. The sauna always heats to its maximum, 153°F (to confirm on the panel), so there's no
 target to set.
 
 | Home app tile | HomeKit service | Notes |
 | --- | --- | --- |
 | Temperature | `TemperatureSensor` | Current temperature only. A Thermostat would offer a target, and we don't want one. |
-| IR Heaters | `Switch` | The panel's "IR panels on" button. Stays on until turned off, for 2 hours at most. |
-| Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. The board's RGB LED (GPIO 48) shows the same color. |
+| Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Stays on until turned off, for 2 hours at most. |
+| Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. The board's RGB LED (GPIO 38; 48 on some boards) shows the same color. |
 | Exterior Light | `LightBulb` | On/off. |
 
-**No timer tile.** A session runs until the IR Heaters are turned off, with a 2-hour cap
+**No timer tile.** A session runs until Heat is turned off, with a 2-hour cap
 (`SESSION_S` in `SaunaModel.h`) as a backstop. HomeKit has no timer service; we tried a `Valve`
 (filed under "Water" with a faucet icon) and a `Fan` whose speed was minutes, and neither felt right.
 Once the bus is wired up, the sauna's own timer still applies and may end the session sooner.
 
 **Simulation.** Once a second the temperature moves toward 153°F while heating and toward 70°F
-when off (time constant 5 min). After 2 hours the IR heaters turn off. They always boot **off**, with no restart after power loss
+when off (time constant 5 min). After 2 hours the heat turns off. It always boots **off**, with no restart after power loss
 ([safety.md](../../docs/safety.md) #6).
 
 **What comes later.** [`SaunaModel`](src/SaunaModel.h) is the one place the state lives.

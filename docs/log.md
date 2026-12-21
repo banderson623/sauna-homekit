@@ -22,7 +22,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - Dropped the timer tile: the IR Heaters switch now stays on until it's turned off, with a 2-hour cap.
 - Replaced the Thermostat with a TemperatureSensor: current temperature only, and the sauna always heats to
   its max, believed to be 153°F (to confirm on the panel). Needs a re-pair (`H`) since the service list changed.
-- The board's RGB LED (GPIO 48) now shows the interior light's color.
+- The board's RGB LED shows the interior light's color. GPIO 48 did nothing on this board; trying GPIO 38.
+- The IR Heaters `Switch` landed under "Other" in the Home app. Now a Heat-only `HeaterCooler` named "Heat",
+  which goes under Climate. Another re-pair.
 
 ## 12/19/26
 
