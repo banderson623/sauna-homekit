@@ -25,6 +25,8 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - The board's RGB LED shows the interior light's color. GPIO 48 did nothing on this board; trying GPIO 38.
 - The IR Heaters `Switch` landed under "Other" in the Home app. Now a Heat-only `HeaterCooler` named "Heat",
   which goes under Climate. Another re-pair.
+- Added "Sauna Ready", an occupancy sensor that turns on at 130°F with the heat on, for a Home app notification.
+  HomeKit can't show a forecast time. Added at the end of the service list, so no re-pair.
 
 ## 12/19/26
 

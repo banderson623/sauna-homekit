@@ -120,3 +120,22 @@ struct SaunaColorLight : Service::LightBulb {
     }
   }
 };
+
+// "Sauna Ready": an occupancy sensor that turns on once the heat is on and it's past READY_C,
+// so the Home app can send a notification. HomeKit has no tile that shows a time or forecast.
+struct SaunaReady : Service::OccupancySensor {
+  SpanCharacteristic *ready;
+
+  SaunaReady() : Service::OccupancySensor() {
+    new Characteristic::ConfiguredName("Sauna Ready");
+    ready = new Characteristic::OccupancyDetected(0);
+  }
+
+  void loop() override {
+    int r = sauna.heating && sauna.currentC >= READY_C;
+    if (ready->getVal() != r) {
+      ready->setVal(r);
+      Serial.printf("Sauna: %s\n", r ? "ready" : "not ready");
+    }
+  }
+};

@@ -21,6 +21,9 @@ struct SaunaModel {
 // The sauna always heats to its maximum, 153°F (the panel's limit, to confirm)
 const float TARGET_C = (153 - 32) / 1.8;
 
+// "Sauna Ready" turns on once it's this warm with the heat on
+const float READY_C = (130 - 32) / 1.8;
+
 // A session runs until it's turned off, but never longer than this
 const uint32_t SESSION_S = 2 * 60 * 60;
 

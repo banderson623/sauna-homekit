@@ -16,6 +16,7 @@ target to set.
 | Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Stays on until turned off, for 2 hours at most. |
 | Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. The board's RGB LED (GPIO 38; 48 on some boards) shows the same color. |
 | Exterior Light | `LightBulb` | On/off. |
+| Sauna Ready | `OccupancySensor` | Turns on once Heat is on and it's past 130°F. Turn on its notifications in the tile's settings to get a "Sauna Ready" alert. |
 
 **No timer tile.** A session runs until Heat is turned off, with a 2-hour cap
 (`SESSION_S` in `SaunaModel.h`) as a backstop. HomeKit has no timer service; we tried a `Valve`
@@ -63,6 +64,10 @@ pio device monitor -p /dev/cu.usbmodem5C940979911
 Home app caches those numbers. Adding a service in the middle (or removing or reordering one)
 shifts them, and the whole accessory shows "No Response" even though the board is fine. Add new
 services at the end, or unpair and pair again.
+
+**Forecasting.** HomeKit has no tile that shows a time, so instead of "ready in N min" we send the
+Ready notification. Once real readings come from the bus, a forecast could be projected from the
+rate of rise if a place to show it turns up.
 
 **Pairing again.** After removing the accessory in the Home app, type `H` in the serial monitor. It
 deletes the board's pairings and makes a new accessory ID (Wi-Fi is kept). `U` alone clears the
