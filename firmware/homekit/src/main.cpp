@@ -1,4 +1,4 @@
-// Simulated sauna for Apple Home: heater (thermostat), IR heaters switch, interior and exterior lights.
+// Simulated sauna for Apple Home: temperature, IR heaters switch, interior and exterior lights.
 // Nothing here touches the sauna bus yet. See SaunaModel for where real readings will go.
 #include "HomeSpan.h"
 #include "SaunaModel.h"
@@ -6,7 +6,7 @@
 
 void setup() {
   Serial.begin(115200);
-  homeSpan.begin(Category::Thermostats, "Sauna");
+  homeSpan.begin(Category::Sensors, "Sauna");
 
   new SpanAccessory();
   new Service::AccessoryInformation();
@@ -14,7 +14,7 @@ void setup() {
   new Characteristic::Manufacturer("DIY");
   new Characteristic::Model("sauna-homekit (simulated)");
 
-  new SaunaThermostat();
+  new SaunaTemperature();
   new SaunaPower();
   new SaunaColorLight();
   new SaunaLight("Exterior Light", sauna.exteriorLight);

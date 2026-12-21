@@ -30,7 +30,7 @@ void SaunaModel::simulate() {
   }
   last += 1000;
 
-  float goal = heating ? targetC : AMBIENT_C;
+  float goal = heating ? TARGET_C : AMBIENT_C;
   currentC += (goal - currentC) / HEAT_TIME_CONSTANT_S;
 
   if (heating) {

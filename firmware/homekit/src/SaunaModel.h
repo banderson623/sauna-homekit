@@ -6,7 +6,6 @@
 // start() only works after someone arms the sauna at the sauna (#5).
 struct SaunaModel {
   float currentC = 21;
-  float targetC = 60;
   bool heating = false;  // boots off every time, no auto-restart after a power cut (#6)
   bool interiorLight = false;
   int interiorColor = 0;  // index into INTERIOR_HUES, the order the panel button steps through
@@ -18,6 +17,9 @@ struct SaunaModel {
   void stop();
   void simulate();  // call every loop()
 };
+
+// The sauna always heats to its maximum, 153°F (the panel's limit, to confirm)
+const float TARGET_C = (153 - 32) / 1.8;
 
 // A session runs until it's turned off, but never longer than this
 const uint32_t SESSION_S = 2 * 60 * 60;

@@ -20,6 +20,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   so it wouldn't show up to add again. `U` cleared the pairing but the Home app still didn't offer it;
   `H` (new accessory ID) did, and it paired and works. New services go at the end.
 - Dropped the timer tile: the IR Heaters switch now stays on until it's turned off, with a 2-hour cap.
+- Replaced the Thermostat with a TemperatureSensor: current temperature only, and the sauna always heats to
+  its max, believed to be 153°F (to confirm on the panel). Needs a re-pair (`H`) since the service list changed.
+- The board's RGB LED (GPIO 48) now shows the interior light's color.
 
 ## 12/19/26
 

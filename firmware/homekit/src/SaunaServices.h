@@ -5,34 +5,17 @@
 // HomeKit services for the sauna. update() passes Home app changes to the model;
 // loop() copies the model back, so HomeKit always shows what the sauna reports.
 
-// Heater: current and target temperature. The mode is fixed at Heat because the panel has no
-// mode, just a separate button for the IR panels (SaunaPower). The tile shows "Idle" until
-// that's on, then "Heating to ...".
-struct SaunaThermostat : Service::Thermostat {
-  SpanCharacteristic *currentState, *current, *target;
+// Current temperature only. The target isn't settable from HomeKit: the sauna always heats to
+// its maximum (TARGET_C).
+struct SaunaTemperature : Service::TemperatureSensor {
+  SpanCharacteristic *current;
 
-  SaunaThermostat() : Service::Thermostat() {
-    new Characteristic::ConfiguredName("Heater");
-    currentState = new Characteristic::CurrentHeatingCoolingState(0);
-    (new Characteristic::TargetHeatingCoolingState(1))->setValidValues(1, 1);  // Heat only
+  SaunaTemperature() : Service::TemperatureSensor() {
+    new Characteristic::ConfiguredName("Temperature");
     current = new Characteristic::CurrentTemperature(sauna.currentC);
-    // HomeKit's default target range is 10-38°C, too low for a sauna: 104-149°F
-    target = (new Characteristic::TargetTemperature(sauna.targetC))->setRange(40, 65, 0.5);
-    new Characteristic::TemperatureDisplayUnits(1);  // Fahrenheit
-  }
-
-  boolean update() override {
-    if (target->updated()) {
-      sauna.targetC = target->getNewVal<float>();
-    }
-    return true;
   }
 
   void loop() override {
-    int state = sauna.heating ? 1 : 0;
-    if (currentState->getVal() != state) {
-      currentState->setVal(state);
-    }
     if (current->timeVal() > 5000 && fabs(current->getVal<float>() - sauna.currentC) >= 0.1) {
       current->setVal(sauna.currentC);
     }
@@ -83,10 +66,13 @@ struct SaunaLight : Service::LightBulb {
 
 // Interior light: the panel button steps through a fixed set of colors and a long press turns
 // it off, so any color picked in the Home app snaps to the nearest one the panel has.
+// The board's RGB LED (GPIO 48) mirrors it, dimmed.
 struct SaunaColorLight : Service::LightBulb {
   SpanCharacteristic *on, *hue, *saturation;
+  Pixel *led = new Pixel(48);
 
   SaunaColorLight() : Service::LightBulb() {
+    led->set(Pixel::HSV(0, 0, 0));
     new Characteristic::ConfiguredName("Interior Light");
     on = new Characteristic::On(false);
     hue = new Characteristic::Hue(INTERIOR_HUES[0]);
@@ -104,6 +90,7 @@ struct SaunaColorLight : Service::LightBulb {
       }
       sauna.interiorColor = best;
     }
+    led->set(Pixel::HSV(INTERIOR_HUES[sauna.interiorColor], 100, sauna.interiorLight ? 20 : 0));
     Serial.printf("Sauna: Interior Light %s, color %d\n", sauna.interiorLight ? "on" : "off", sauna.interiorColor);
     return true;
   }
