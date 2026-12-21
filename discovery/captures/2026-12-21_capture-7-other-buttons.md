@@ -16,7 +16,7 @@ All frames decoded with the expected bit count, except one cut off at the very s
 | 12.332 s | `00 08 00 00 00` | Light C | no change |
 | 13.343 s | `00 08 00 00 00` | Light C | no change |
 
-- ON/OFF turned the sauna on for about a second (pressed locally), and RAM 0 bit 2 followed it.
+- ON/OFF turned the sauna on for about a second (pressed locally), and RAM 0 bit 2 followed it. The panel's **POWER** LED is what lit (confirmed).
 - SET mode: RAM 0 bit 3 on. With the temperature map, `5D 57` = 23. With the timer bytes, `3F 75` = 0 and
   probably 5. What SET is setting is still open (ask what the panel showed).
 - STB a read `FF` throughout.
