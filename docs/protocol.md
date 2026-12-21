@@ -108,24 +108,41 @@ One capture per experiment, change one thing at a time. Save to `discovery/captu
 
 ## Packet structure
 
-_TBD._ For each frame: the command byte, the display RAM contents, and the key-scan reply.
+Each display refresh: `03`, `40`, `C0` + 14 bytes of RAM, `8A`. Only even addresses have been non-zero so far.
+
+| RAM address | Holds | Evidence |
+| --- | --- | --- |
+| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = on in both (unknown) | `50` in °F, `30` after pressing F/C |
+| 2 | always `00` so far (temperature hundreds digit, blank below 100?) | |
+| 4, 6 | temperature tens and ones | see map below |
+| 8, 10 | timer tens and ones | `7D 3F` ("60" in standard codes) |
+
+**Temperature digits use a non-standard segment wiring.** The bit → segment map that makes every value seen
+a digit, and agrees with °F ↔ °C, is bit 0 = g, 1 = c, 2 = d, 3 = e, 4 = b, 5 = f, 6 = a. With it:
+`6F 5D` = 62 (°F), `12 52` = 17 (°C, matches 62°F), `52 7E` = 70, `6F 77` = 69, and capture 4's `6F 7E` = 60.
+One other map also fits (bits 0 and 3 swapped, so `7E` = 9 and `77` = 0, giving 79 and 60). The 70 → 69
+reading seems more likely, but check it against what the panel showed.
+**Timer digits** look standard (bit 0 = a … bit 6 = g): `7D 3F` = 60. They don't fit the temperature map,
+so each digit position may be wired differently.
 Build a table mapping RAM bits to segments (a–g, dp) for each digit and to the F, C, POWER, PROGRAM and HEATING LEDs.
 
 ## Key map
 
-Which bit of the 5-byte key reply each button sets (from the "hold each button" experiment).
+Which bit of the 5-byte key reply each button sets. Bytes are numbered 1–5 after the `42`. The real panel
+answers on STB b; a pressed key reads 1. From [capture 5](../discovery/captures/2026-12-21_capture-5-top-row.md).
+TM1628 key bits: byte *n* bit 0/1 = K1/K2 on SEG(2n−1), bit 3/4 = K1/K2 on SEG(2n).
 
-| Button | Byte | Bit |
-| --- | --- | --- |
-| ON/OFF | | |
-| SET | | |
-| Temp ▲ | | |
-| Temp ▼ | | |
-| Time ▲ | | |
-| Time ▼ | | |
-| F/C | | |
-| Light | | |
-| Light C | | |
+| Button | Byte | Bit | Reply | Matrix |
+| --- | --- | --- | --- | --- |
+| Time ▼ | 1 | 0 | `01 00 00 00 00` | K1 · SEG1 |
+| Time ▲ | 1 | 3 | `08 00 00 00 00` | K1 · SEG2 |
+| Temp ▼ | 2 | 0 | `00 01 00 00 00` | K1 · SEG3 |
+| F/C | 4 | 3 | `00 00 00 08 00` | K1 · SEG8 |
+| Temp ▲ | 5 | 0 | `00 00 00 00 01` | K1 · SEG9 |
+| ON/OFF | | | | |
+| SET | | | | |
+| Light | | | | |
+| Light C | | | | |
 
 ## Messages
 

@@ -4,6 +4,10 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/21/26
 
+- **First key map** from pressing the top row one at a time
+  ([notes](../discovery/captures/2026-12-21_capture-5-top-row.md)): Time ▼ byte 1 bit 0, Time ▲ byte 1 bit 3,
+  Temp ▼ byte 2 bit 0, F/C byte 4 bit 3, Temp ▲ byte 5 bit 0. Display RAM: address 0 holds the °F/°C LEDs,
+  4/6 the temperature (non-standard segment wiring, 62°F ↔ 17°C), 8/10 the timer.
 - First firmware on the ESP32-S3 (simulated only, nothing wired to the sauna). One "Sauna" accessory:
   Thermostat (Off/Heat, target 104–149°F), LightBulb, and a Valve as the session timer, since HomeKit has
   no timer service ([firmware README](../firmware/homekit/README.md)). Builds, flashes, boots with heat off.
