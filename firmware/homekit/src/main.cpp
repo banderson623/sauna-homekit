@@ -1,4 +1,4 @@
-// Simulated sauna for Apple Home: heater (thermostat), light and timer.
+// Simulated sauna for Apple Home: heater (thermostat), interior and exterior lights, timer.
 // Nothing here touches the sauna bus yet. See SaunaModel for where real readings will go.
 #include "HomeSpan.h"
 #include "SaunaModel.h"
@@ -15,7 +15,8 @@ void setup() {
   new Characteristic::Model("sauna-homekit (simulated)");
 
   new SaunaThermostat();
-  new SaunaLight();
+  new SaunaColorLight();
+  new SaunaLight("Exterior Light", sauna.exteriorLight);
   new SaunaTimer();
 }
 
