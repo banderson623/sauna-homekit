@@ -112,7 +112,7 @@ Each display refresh: `03`, `40`, `C0` + 14 bytes of RAM, `8A`. Only even addres
 
 | RAM address | Holds | Evidence |
 | --- | --- | --- |
-| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = always on (unknown), bit 3 = on in SET mode, bit 2 = POWER LED (on after ON/OFF, confirmed on the panel); HEATING not seen yet | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
+| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = always on (probably POWER, unconfirmed), bit 3 = on in SET mode, bit 2 = **HEATING** LED (lit by ON/OFF, confirmed on the panel) | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
 | 2 | always `00` so far (temperature hundreds digit, blank below 100?) | |
 | 4, 6 | temperature tens and ones | see map below |
 | 8, 10 | timer tens and ones | `7D 3F` = 90 (panel confirmed) |
