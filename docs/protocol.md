@@ -119,7 +119,7 @@ Each display refresh: `03`, `40`, `C0` + 14 bytes of RAM, `8A`. Only even addres
 
 **Temperature digits use a non-standard segment wiring.** The bit → segment map that makes every value seen
 a digit, and agrees with °F ↔ °C, is bit 0 = g, 1 = c, 2 = d, 3 = e, 4 = b, 5 = f, 6 = a. With it:
-`6F 5D` = 62 (°F), `12 52` = 17 (°C, matches 62°F), `52 7E` = 70, `6F 77` = 69, and capture 4's `6F 7E` = 60.
+`6F 5D` = 62 (°F), `12 52` = 17 (°C, matches 62°F; **confirmed on the panel 12/21/26**), `52 7E` = 70, `6F 77` = 69, and capture 4's `6F 7E` = 60.
 One other map also fits (bits 0 and 3 swapped, so `7E` = 9 and `77` = 0, giving 79 and 60). The 70 → 69
 reading seems more likely, but check it against what the panel showed.
 **Timer digits** look standard (bit 0 = a … bit 6 = g): `7D 3F` = 60. They don't fit the temperature map,

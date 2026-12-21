@@ -24,7 +24,7 @@ Display RAM (addresses 0, 4, 6, 8, 10; the rest stayed `00`) as it changed:
 | Time | Bytes | Reading (see [protocol.md](../../docs/protocol.md#packet-structure)) |
 | --- | --- | --- |
 | 0.039 s | `50 · 6F 5D · 7D 3F` | °F, temp 62, timer 60 |
-| 2.515 s | `30 · 12 52 · 7D 3F` | °C, temp 17 |
+| 2.515 s | `30 · 12 52 · 7D 3F` | °C, temp 17 (panel confirmed: 17 °C) |
 | 3.857 s | `30 · 52 7E ⇄ blank · 7D 3F` | blinking 70: setting temperature |
 | 5.095 s | `30 · 6F 77 ⇄ blank · 7D 3F` | blinking 69 |
 | 6.436 s | `30 · 12 52 · 3F 3F ⇄ blank` | blinking timer "00"? (standard codes) |
