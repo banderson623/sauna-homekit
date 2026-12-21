@@ -112,7 +112,7 @@ Each display refresh: `03`, `40`, `C0` + 14 bytes of RAM, `8A`. Only even addres
 
 | RAM address | Holds | Evidence |
 | --- | --- | --- |
-| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = on in both (unknown) | `50` in °F, `30` after pressing F/C |
+| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = always on (unknown), bit 3 = on in SET mode, bit 2 = on while running (ON/OFF) | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
 | 2 | always `00` so far (temperature hundreds digit, blank below 100?) | |
 | 4, 6 | temperature tens and ones | see map below |
 | 8, 10 | timer tens and ones | `7D 3F` = 90 (panel confirmed) |
@@ -124,7 +124,7 @@ a digit, and agrees with °F ↔ °C, is bit 0 = g, 1 = c, 2 = d, 3 = e, 4 = b, 
 (bits 0 and 3 swapped, which would have read 79).
 **Timer digits** are wired differently again (both positions the same). Confirmed on the panel 12/21/26:
 `3F` = 0, `1C` = 7, `7F` = 8, `7D` = 9 ([capture 6](../discovery/captures/2026-12-21_capture-6-timer-down.md)).
-So bit 6 = g, bit 1 = e, bits 2–4 = a, b, c in some order, and bits 0 and 5 = d and f in some order. Seeing
+So bit 6 = g, bit 1 = e, bit 3 = b (from `75` = 5 in SET mode, if that reading is right), bits 2 and 4 = a and c in some order, and bits 0 and 5 = d and f in some order. Seeing
 1–6 on the timer (a real session counting down will do it) settles the rest. Firmware can decode with a
 lookup table of seen bytes until then. After Time ▲ from 90 the timer showed `3F 3F` (00), so it wraps.
 
@@ -139,12 +139,19 @@ TM1628 key bits: byte *n* bit 0/1 = K1/K2 on SEG(2n−1), bit 3/4 = K1/K2 on SEG
 | Time ▼ | 1 | 0 | `01 00 00 00 00` | K1 · SEG1 |
 | Time ▲ | 1 | 3 | `08 00 00 00 00` | K1 · SEG2 |
 | Temp ▼ | 2 | 0 | `00 01 00 00 00` | K1 · SEG3 |
+| Light C | 2 | 3 | `00 08 00 00 00` | K1 · SEG4 |
+| Light | 3 | 0 | `00 00 01 00 00` | K1 · SEG5 |
+| SET | 3 | 3 | `00 00 08 00 00` | K1 · SEG6 |
+| ON/OFF | 4 | 0 | `00 00 00 01 00` | K1 · SEG7 |
 | F/C | 4 | 3 | `00 00 00 08 00` | K1 · SEG8 |
 | Temp ▲ | 5 | 0 | `00 00 00 00 01` | K1 · SEG9 |
-| ON/OFF | | | | |
-| SET | | | | |
-| Light | | | | |
-| Light C | | | | |
+
+All nine buttons sit on K1, one per SEG line, SEG1–SEG9 in order. K2 is unused.
+Captures: [5](../discovery/captures/2026-12-21_capture-5-top-row.md) (top row),
+[7](../discovery/captures/2026-12-21_capture-7-other-buttons.md) (ON/OFF, SET, Light, Light C).
+
+**Neither light button changes the display**, so the panel bus can't tell us whether a light is on. HomeKit
+light state would have to be tracked from our own presses, or read from a separate sensor.
 
 ## Messages
 
