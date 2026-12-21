@@ -10,6 +10,8 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   4/6 the temperature (non-standard segment wiring, 62°F ↔ 17°C), 8/10 the timer.
 - Panel confirmed: 17°C, target blinks 70, timer shows 90. Temperature segment map settled; timer digits use
   yet another wiring (bit 6 = g, bit 1 = e so far).
+- Time ▼ ×3 (90 → 87, [notes](../discovery/captures/2026-12-21_capture-6-timer-down.md)): timer bytes `3F` 0,
+  `1C` 7, `7F` 8, `7D` 9. Each press steps the timer by 1 minute.
 - First firmware on the ESP32-S3 (simulated only, nothing wired to the sauna). One "Sauna" accessory:
   Thermostat (Off/Heat, target 104–149°F), LightBulb, and a Valve as the session timer, since HomeKit has
   no timer service ([firmware README](../firmware/homekit/README.md)). Builds, flashes, boots with heat off.

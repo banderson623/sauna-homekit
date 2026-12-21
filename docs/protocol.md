@@ -122,11 +122,11 @@ a digit, and agrees with °F ↔ °C, is bit 0 = g, 1 = c, 2 = d, 3 = e, 4 = b, 
 `6F 5D` = 62 (°F), `12 52` = 17 (°C, matches 62°F; **confirmed on the panel 12/21/26**), `52 7E` = 70, `6F 77` = 69, and capture 4's `6F 7E` = 60.
 **Confirmed 12/21/26:** the panel blinks 70 when Temp ▲ is pressed, which rules out the one other map that fit
 (bits 0 and 3 swapped, which would have read 79).
-**Timer digits** are wired differently again. The panel shows **90** for `7D 3F` (confirmed 12/21/26), so
-`3F` = 0 and `7D` = 9. That fixes bit 6 = g and bit 1 = e. Bits 0, 2, 3, 4 and 5 are a, b, c, d and f in some
-order still to be pinned down (more timer values will do it). After Time ▲ the tens digit also showed `3F`
-(0), so the timer seems to wrap from 90 to 00.
-Build a table mapping RAM bits to segments (a–g, dp) for each digit and to the F, C, POWER, PROGRAM and HEATING LEDs.
+**Timer digits** are wired differently again (both positions the same). Confirmed on the panel 12/21/26:
+`3F` = 0, `1C` = 7, `7F` = 8, `7D` = 9 ([capture 6](../discovery/captures/2026-12-21_capture-6-timer-down.md)).
+So bit 6 = g, bit 1 = e, bits 2–4 = a, b, c in some order, and bits 0 and 5 = d and f in some order. Seeing
+1–6 on the timer (a real session counting down will do it) settles the rest. Firmware can decode with a
+lookup table of seen bytes until then. After Time ▲ from 90 the timer showed `3F 3F` (00), so it wraps.
 
 ## Key map
 
