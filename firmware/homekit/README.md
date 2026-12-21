@@ -64,9 +64,10 @@ Home app caches those numbers. Adding a service in the middle (or removing or re
 shifts them, and the whole accessory shows "No Response" even though the board is fine. Add new
 services at the end, or unpair and pair again.
 
-**Pairing again.** Removing the accessory in the Home app doesn't always clear the pairing on the
-board, and then it won't show up under Add Accessory. Type `U` in the serial monitor to delete the
-board's pairings (Wi-Fi is kept), then add it again.
+**Pairing again.** After removing the accessory in the Home app, type `H` in the serial monitor. It
+deletes the board's pairings and makes a new accessory ID (Wi-Fi is kept). `U` alone clears the
+pairings, but the Home app still recognizes the old ID and won't offer it under Add Accessory.
+(`A` starts HomeSpan's setup access point; it doesn't reset anything.)
 
 Change the setup code with the `S` CLI command before this goes on the real sauna, and keep it out of
 git. Type `?` in the monitor for the rest of HomeSpan's commands, or `E` to erase all settings and

@@ -17,7 +17,8 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   colors on its button (long press = off), so it's a hue light that snaps to the panel's colors.
 - Adding a service in the middle shifted HomeSpan's characteristic numbers, and every tile went to
   "No Response". Removing it in the Home app left the board still paired (`sf=0` in its Bonjour record),
-  so it wouldn't show up to add again. Fix: `U` in the CLI, then pair again. New services go at the end.
+  so it wouldn't show up to add again. `U` cleared the pairing but the Home app still didn't offer it;
+  `H` (new accessory ID) did, and it paired and works. New services go at the end.
 
 ## 12/19/26
 
