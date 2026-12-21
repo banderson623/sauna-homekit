@@ -28,6 +28,12 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - Added "Sauna Ready", an occupancy sensor that turns on at 130°F with the heat on, for a Home app notification.
   HomeKit can't show a forecast time. Added at the end of the service list, so no re-pair.
 
+## 12/21/26
+
+- **First capture with DIO, fully decoded** ([notes](../discovery/captures/2026-12-21_capture-4.md)). Wrote
+  `discovery/analysis/tm1628.py`. Frames: `03`, `40`, `C0` + 14 bytes, `8A`, and `42` key reads. STB b is the
+  real panel (key reply `00`×5). On STB a nobody answers (`FF`×5), which is the slot for second-panel emulation.
+
 ## 12/19/26
 
 - Read [BlockThor/TM1628](https://github.com/BlockThor/TM1628), an Arduino driver that plays the master. It

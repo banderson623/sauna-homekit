@@ -1,6 +1,6 @@
 # CTRL protocol (living spec)
 
-Status: **chip identified, bus not yet captured.** The control panel is a `TM1628` LED driver / key
+Status: **bus decoded (12/21/26), key map and segment map open.** The control panel is a `TM1628` LED driver / key
 scanner (see [control-panel.md](control-panel.md)), so CTRL is almost certainly the TM1628's 3-wire
 serial bus, with the roof control box as master.
 
@@ -10,6 +10,12 @@ serial bus, with the roof control box as master.
 
 | Pin | Wire color | TM1628 pin (by continuity) | Voltage (idle) | Function |
 | --- | --- | --- | --- | --- |
+| roof → both | `03` | display mode 7 grids × 10 segs | high |
+| roof → both | `40` | write display, auto-increment | high |
+| roof → both | `C0` + 14 bytes | display RAM from address 0 (only even addresses used so far) | high |
+| roof → both | `8A` | display on, brightness 2 | high |
+| roof ↔ STB b | `42` → `00 00 00 00 00` | key read, real panel, no key | high |
+| roof ↔ STB a | `42` → `FF FF FF FF FF` | key read, empty position: nobody answers, DIO pulled up | high |
 | 1 | | | | |
 | 2 | | | | |
 | 3 | | | | |
