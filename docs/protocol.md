@@ -112,7 +112,7 @@ Each display refresh: `03`, `40`, `C0` + 14 bytes of RAM, `8A`. Only even addres
 
 | RAM address | Holds | Evidence |
 | --- | --- | --- |
-| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = **POWER** LED (always on with mains, confirmed on the panel), bit 3 = **PROGRAM** LED (lit in SET mode, confirmed), bit 2 = **HEATING** LED (lit by ON/OFF, confirmed on the panel) | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
+| 0 | indicator LEDs: bit 6 = °F, bit 5 = °C, bit 4 = **POWER** LED (always on with mains, confirmed on the panel), bit 3 = **PROGRAM** LED (lit in SET mode, confirmed), bit 2 = **HEATING** LED (lit by ON/OFF, confirmed on the panel; per the manual it goes off while the sauna sits at its target, so it means "heaters on now", not "session running") | `50` in °F, `30` after F/C, `34` after ON, `38` in SET |
 | 2 | always `00` so far (temperature hundreds digit, blank below 100?) | |
 | 4, 6 | temperature tens and ones | see map below |
 | 8, 10 | timer tens and ones | `7D 3F` = 90 (panel confirmed) |
@@ -139,9 +139,9 @@ TM1628 key bits: byte *n* bit 0/1 = K1/K2 on SEG(2n−1), bit 3/4 = K1/K2 on SEG
 | Time ▼ | 1 | 0 | `01 00 00 00 00` | K1 · SEG1 |
 | Time ▲ | 1 | 3 | `08 00 00 00 00` | K1 · SEG2 |
 | Temp ▼ | 2 | 0 | `00 01 00 00 00` | K1 · SEG3 |
-| Light C | 2 | 3 | `00 08 00 00 00` | K1 · SEG4 |
-| Light | 3 | 0 | `00 00 01 00 00` | K1 · SEG5 |
-| SET | 3 | 3 | `00 00 08 00 00` | K1 · SEG6 |
+| Light C (interior color light) | 2 | 3 | `00 08 00 00 00` | K1 · SEG4 |
+| Light (exterior light) | 3 | 0 | `00 00 01 00 00` | K1 · SEG5 |
+| SET (delayed start) | 3 | 3 | `00 00 08 00 00` | K1 · SEG6 |
 | ON/OFF | 4 | 0 | `00 00 00 01 00` | K1 · SEG7 |
 | F/C | 4 | 3 | `00 00 00 08 00` | K1 · SEG8 |
 | Temp ▲ | 5 | 0 | `00 00 00 00 01` | K1 · SEG9 |
@@ -152,6 +152,21 @@ Captures: [5](../discovery/captures/2026-12-21_capture-5-top-row.md) (top row),
 
 **Neither light button changes the display**, so the panel bus can't tell us whether a light is on. HomeKit
 light state would have to be tracked from our own presses, or read from a separate sensor.
+
+## Panel behavior (from the manual)
+
+From the Canadian Spa owner's manual for HY-Y202/204/360/380/350 (2016), pages 14–15
+([PDF](https://secure.img1-fg.wfcdn.com/docresources/35619/45/450286.pdf), not kept in this repo):
+
+- **ON/OFF:** the first press powers the panel up (lights and Bluetooth work, heaters off). The next press starts
+  heating, and another press turns the sauna off.
+- **SET is a delayed start, not a clock.** It lights PROGRAM. Temp ▲/▼ set hours and Time ▲/▼ set minutes,
+  00:00–23:59. The panel's `23` / `05` is a stored delay of 23 h 05 min. The sauna starts heating once it
+  elapses. This is a factory auto-start path to keep in mind for the safety rules.
+- **Target temperature:** 67–158°F / 25–70°C, so the 70°C we saw is the maximum.
+- **Timer:** 0–90 minutes (which explains 90 → 00 on Time ▲). It counts down from the start, before the sauna
+  reaches its target. Holding an arrow speeds it up. Values are saved after 5 s without input.
+- **Light C** cycles the interior LED colors. **Light** switches the exterior light on and off.
 
 ## Messages
 

@@ -15,7 +15,10 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - **Key map complete** ([notes](../discovery/captures/2026-12-21_capture-7-other-buttons.md)): all nine buttons are K1 on
   SEG1–SEG9. ON/OFF lights RAM 0 bit 2, SET lights bit 3 and shows `23` / `05`(?). The light buttons don't change
   the display, so light state isn't visible on the bus.
-- Indicator byte (RAM 0) confirmed on the panel: bit 6 °F, bit 5 °C, bit 4 POWER, bit 3 SET mode, bit 2 HEATING.
+- Indicator byte (RAM 0) confirmed on the panel: bit 6 °F, bit 5 °C, bit 4 POWER, bit 3 PROGRAM, bit 2 HEATING.
+- Found the owner's manual (Canadian Spa, HY-Y202/204/360/380/350). SET is a **delayed start** (00:00–23:59), target
+  67–158°F, timer 0–90 min, Light C = interior colors, Light = exterior. HEATING turns off at the target, so it
+  isn't a "session on" flag. See [protocol.md](protocol.md#panel-behavior-from-the-manual).
 - First firmware on the ESP32-S3 (simulated only, nothing wired to the sauna). One "Sauna" accessory:
   Thermostat (Off/Heat, target 104–149°F), LightBulb, and a Valve as the session timer, since HomeKit has
   no timer service ([firmware README](../firmware/homekit/README.md)). Builds, flashes, boots with heat off.

@@ -18,7 +18,6 @@ All frames decoded with the expected bit count, except one cut off at the very s
 
 - ON/OFF turned the sauna on for about a second (pressed locally), and RAM 0 bit 2 followed it. The panel's **HEATING** LED is what lit (confirmed).
 - SET mode: the **PROGRAM** LED lights (RAM 0 bit 3), and the panel flashes **23** on the temperature digits and
-  **05** on the timer (confirmed; matches `5D 57` and `3F 75`). Guess: hours and minutes, either a clock
-  (time since power-on? it wasn't 11:05 PM) or a stored delayed-start time. Test: press SET, note the time,
-  press again ~10 min later. If the minutes moved, it's a running clock.
+  **05** on the timer (confirmed; matches `5D 57` and `3F 75`). The manual settles it: SET is a
+  **delayed start** of 23 h 05 min (hours on the temperature digits, minutes on the timer).
 - STB a read `FF` throughout.
