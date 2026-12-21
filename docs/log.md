@@ -35,6 +35,7 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   real panel (key reply `00`×5). On STB a nobody answers (`FF`×5), which is the slot for second-panel emulation.
 - Capture 4 was taken on the **spare connector** (GND pin 1, DIO pin 6), so **the spare's DIO works**. Capture 3's
   dead DIO was a bad clip. The ESP32 can get everything it needs from the spare cable.
+- Spare connector pinout: 1 GND, 2 5 V, 3 STB a (empty slot), 4 STB b (real panel), 5 CLK, 6 DIO.
 
 ## 12/19/26
 

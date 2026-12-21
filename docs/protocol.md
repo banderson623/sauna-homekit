@@ -19,9 +19,21 @@ serial bus, with the roof control box as master.
 
 Expected: VDD (5 V), GND, STB, CLK, DIO, and one unknown.
 
-**Spare gray connector (12/21/26, capture 4):** all wires are the same color. **Pin 1 = GND**, and the
-spare's DIO is live on **pin 6** (6 pins, numbered 1–6). The other pins carry 5 V (probably), STB a
-(the empty slot), STB b (the real panel) and CLK, but which pin is which isn't recorded yet, nor which end is pin 1.
+**Spare gray connector (12/21/26, capture 4):** 6 pins, numbered 1–6, all wires the same color. Every pin is
+live, including DIO.
+
+| Pin | Signal | Capture 4 channel | Notes |
+| --- | --- | --- | --- |
+| 1 | GND | GND clip | |
+| 2 | 5 V | CH11 | steady high, meter check still to do |
+| 3 | STB a | CH12 | the **empty** slot: nobody answers key reads (`FF`) |
+| 4 | STB b | CH13 | the **real panel**'s strobe |
+| 5 | CLK | CH14 | |
+| 6 | DIO | CH15 | shared with the real panel |
+
+The spare cable carries **both** strobes, so the ESP32 can use it alone: listen to CLK and DIO, and answer
+key reads on STB a (pin 3). The real panel's own connector is probably wired the same way, but that's unchecked.
+Which end of the connector is pin 1 isn't recorded yet.
 
 - Connector: 6-pin, JST-style, pitch _TBD_ (2.5 mm XH or 2.0 mm PH)
 - Ground shared with mains? (measure before connecting anything):
