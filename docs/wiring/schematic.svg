@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1310 735" width="1310" height="735" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/><text x="40.0" y="42.0" font-size="26" fill="#222" text-anchor="start" font-weight="bold">Schematic</text>
+<text x="40.0" y="68.0" font-size="15" fill="#555" text-anchor="start" font-weight="normal">ESP32-S3 as a listener on the spare panel port, powered from the ceiling box</text>
+<rect x="50.0" y="215.0" width="130.0" height="395.0" fill="#efeef6" stroke="#333" rx="8" stroke-width="2" />
+<text x="115.0" y="185.0" font-size="18" fill="#222" text-anchor="middle" font-weight="bold">Spare cable</text>
+<text x="115.0" y="204.0" font-size="13" fill="#555" text-anchor="middle" font-weight="normal">6-pin, ceiling box</text>
+<rect x="520.0" y="235.0" width="220.0" height="355.0" fill="#fbe6e6" stroke="#333" rx="8" stroke-width="2" />
+<text x="630.0" y="205.0" font-size="18" fill="#222" text-anchor="middle" font-weight="bold">Level converter</text>
+<text x="630.0" y="224.0" font-size="13" fill="#555" text-anchor="middle" font-weight="normal">SparkFun BOB-12009</text>
+<rect x="1070.0" y="215.0" width="190.0" height="395.0" fill="#e6eef5" stroke="#333" rx="8" stroke-width="2" />
+<text x="1165.0" y="185.0" font-size="18" fill="#222" text-anchor="middle" font-weight="bold">ESP32-S3</text>
+<text x="1165.0" y="204.0" font-size="13" fill="#555" text-anchor="middle" font-weight="normal">dev board, left header</text>
+<text x="630.0" y="420.0" font-size="17" fill="#701018" text-anchor="middle" font-weight="bold">5 V  ⇄  3.3 V</text>
+<text x="630.0" y="442.0" font-size="13" fill="#701018" text-anchor="middle" font-weight="normal">10k pull-ups</text>
+<text x="630.0" y="459.0" font-size="13" fill="#701018" text-anchor="middle" font-weight="normal">on both sides</text>
+<path d="M180.0 245.0 L240.0 245.0 L240.0 130.0 L1010.0 130.0 L1010.0 245.0 L1070.0 245.0" stroke="#d62828" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="287.0" y="119.0" width="74.0" height="22.0" fill="#f2b632" stroke="#9a6b00" rx="10" stroke-width="1.5" />
+<text x="324.0" y="135.0" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">F1</text>
+<text x="324.0" y="110.0" font-size="13" fill="#555" text-anchor="middle" font-weight="normal">0.5 A resettable</text>
+<path d="M470.0 130.0 L470.0 270.0 L520.0 270.0" stroke="#d62828" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="470.0" cy="130.0" r="5" fill="#d62828"/>
+<text x="620.0" y="116.0" font-size="15" fill="#d62828" text-anchor="middle" font-weight="bold">5 V (both red rails)</text>
+<rect x="972.0" y="160.0" width="76.0" height="50.0" fill="#fff" stroke="none" rx="4" stroke-width="1.5" />
+<circle cx="1010.0" cy="166.0" r="6" fill="#d62828"/>
+<circle cx="1010.0" cy="204.0" r="6" fill="#d62828"/>
+<path d="M1010.0 166.0 L1010.0 204.0" stroke="#d62828" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<text x="1010.0" y="116.0" font-size="15" fill="#d62828" text-anchor="middle" font-weight="bold">J1: removable, OUT whenever USB is in</text>
+<text x="168.0" y="250.0" font-size="15" fill="#222" text-anchor="end" font-weight="normal">2  5V</text>
+<text x="530.0" y="275.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">HV</text>
+<text x="1080.0" y="250.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">5V</text>
+<path d="M880.0 130.0 L880.0 178.0" stroke="#d62828" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="880.0" cy="130.0" r="5" fill="#d62828"/>
+<rect x="858.0" y="178.0" width="44.0" height="5.0" fill="#333" stroke="none" rx="0" stroke-width="1.5" />
+<rect x="858.0" y="192.0" width="44.0" height="5.0" fill="#333" stroke="none" rx="0" stroke-width="1.5" />
+<path d="M880.0 197.0 L880.0 225.0" stroke="#222222" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="864.0" y="225.0" width="32.0" height="3.0" fill="#222" stroke="none" rx="0" stroke-width="1.5" />
+<rect x="869.0" y="231.0" width="22.0" height="3.0" fill="#222" stroke="none" rx="0" stroke-width="1.5" />
+<rect x="874.0" y="237.0" width="12.0" height="3.0" fill="#222" stroke="none" rx="0" stroke-width="1.5" />
+<text x="846.0" y="184.0" font-size="14" fill="#222" text-anchor="end" font-weight="normal">C1  470 µF</text>
+<text x="846.0" y="202.0" font-size="12" fill="#555" text-anchor="end" font-weight="normal">+ side up</text>
+<path d="M740.0 270.0 L1070.0 270.0" stroke="#f77f00" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="730.0" y="275.0" font-size="15" fill="#222" text-anchor="end" font-weight="bold">LV</text>
+<text x="1080.0" y="275.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">3V3</text>
+<text x="900.0" y="260.0" font-size="14" fill="#f77f00" text-anchor="middle" font-weight="normal">3.3 V, made by the ESP32 board</text>
+<path d="M180.0 350.0 L520.0 350.0" stroke="#1d6fd1" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M740.0 350.0 L1070.0 350.0" stroke="#1d6fd1" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="868.0" y="340.0" width="74.0" height="20.0" fill="#e8d3a8" stroke="#8a6d3b" rx="4" stroke-width="1.5" />
+<text x="905.0" y="355.0" font-size="13" fill="#222" text-anchor="middle" font-weight="bold">R4 330</text>
+<text x="168.0" y="355.0" font-size="15" fill="#222" text-anchor="end" font-weight="normal">3  STB a</text>
+<text x="530.0" y="355.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">HV4</text>
+<text x="730.0" y="355.0" font-size="15" fill="#222" text-anchor="end" font-weight="bold">LV4</text>
+<text x="1080.0" y="355.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">GPIO 4</text>
+<path d="M180.0 410.0 L520.0 410.0" stroke="#8e44ad" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M740.0 410.0 L1070.0 410.0" stroke="#8e44ad" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="868.0" y="400.0" width="74.0" height="20.0" fill="#e8d3a8" stroke="#8a6d3b" rx="4" stroke-width="1.5" />
+<text x="905.0" y="415.0" font-size="13" fill="#222" text-anchor="middle" font-weight="bold">R3 330</text>
+<text x="168.0" y="415.0" font-size="15" fill="#222" text-anchor="end" font-weight="normal">4  STB b</text>
+<text x="530.0" y="415.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">HV3</text>
+<text x="730.0" y="415.0" font-size="15" fill="#222" text-anchor="end" font-weight="bold">LV3</text>
+<text x="1080.0" y="415.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">GPIO 5</text>
+<path d="M180.0 470.0 L520.0 470.0" stroke="#b8860b" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M740.0 470.0 L1070.0 470.0" stroke="#b8860b" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="868.0" y="460.0" width="74.0" height="20.0" fill="#e8d3a8" stroke="#8a6d3b" rx="4" stroke-width="1.5" />
+<text x="905.0" y="475.0" font-size="13" fill="#222" text-anchor="middle" font-weight="bold">R2 330</text>
+<text x="168.0" y="475.0" font-size="15" fill="#222" text-anchor="end" font-weight="normal">5  CLK</text>
+<text x="530.0" y="475.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">HV2</text>
+<text x="730.0" y="475.0" font-size="15" fill="#222" text-anchor="end" font-weight="bold">LV2</text>
+<text x="1080.0" y="475.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">GPIO 6</text>
+<path d="M180.0 530.0 L520.0 530.0" stroke="#2a9d4a" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M740.0 530.0 L1070.0 530.0" stroke="#2a9d4a" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="868.0" y="520.0" width="74.0" height="20.0" fill="#e8d3a8" stroke="#8a6d3b" rx="4" stroke-width="1.5" />
+<text x="905.0" y="535.0" font-size="13" fill="#222" text-anchor="middle" font-weight="bold">R1 330</text>
+<text x="168.0" y="535.0" font-size="15" fill="#222" text-anchor="end" font-weight="normal">6  DIO</text>
+<text x="530.0" y="535.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">HV1</text>
+<text x="730.0" y="535.0" font-size="15" fill="#222" text-anchor="end" font-weight="bold">LV1</text>
+<text x="1080.0" y="535.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">GPIO 7</text>
+<text x="350.0" y="340.0" font-size="13" fill="#1d6fd1" text-anchor="middle" font-weight="normal">empty panel slot</text>
+<text x="350.0" y="400.0" font-size="13" fill="#8e44ad" text-anchor="middle" font-weight="normal">real panel</text>
+<text x="350.0" y="460.0" font-size="13" fill="#b8860b" text-anchor="middle" font-weight="normal">clock from ceiling box</text>
+<text x="350.0" y="520.0" font-size="13" fill="#2a9d4a" text-anchor="middle" font-weight="normal">data, shared</text>
+<path d="M180.0 585.0 L220.0 585.0 L220.0 660.0 L1030.0 660.0 L1030.0 585.0 L1070.0 585.0" stroke="#222222" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M630.0 590.0 L630.0 660.0" stroke="#222222" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="630.0" cy="660.0" r="5" fill="#222222"/>
+<text x="168.0" y="590.0" font-size="15" fill="#222" text-anchor="end" font-weight="normal">1  GND</text>
+<text x="630.0" y="580.0" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">GND (both sides)</text>
+<text x="1080.0" y="590.0" font-size="15" fill="#222" text-anchor="start" font-weight="bold">G</text>
+<text x="420.0" y="648.0" font-size="15" fill="#222" text-anchor="middle" font-weight="bold">GND (both black rails)</text>
+<text x="40.0" y="710.0" font-size="14" fill="#555" text-anchor="start" font-weight="normal">For now GPIO 4–7 are inputs only. DIO is the one line that would ever be driven, and only after bench testing (safety.md rule 4).</text></svg>

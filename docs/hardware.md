@@ -1,5 +1,7 @@
 # Hardware
 
+How it all connects: [wiring/README.md](wiring/README.md) (schematic, breadboard layout, power-up steps).
+
 ## Ordered / to order (~$50–70)
 
 | Item | Why | Est. |

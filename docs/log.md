@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/21/26
 
+- **Breadboard wiring drawn** ([wiring](wiring/README.md)): spare cable → BOB-12009 → GPIO 4–7 (STB a, STB b, CLK,
+  DIO), listen-only, powered from the ceiling box's 5 V through a fuse and a removable jumper. Not built yet. First:
+  mark pin 1, check the ground, and load-test the 5 V, since we don't know what the ceiling box can supply.
 - **First key map** from pressing the top row one at a time
   ([notes](../discovery/captures/2026-12-21_capture-5-top-row.md)): Time ▼ byte 1 bit 0, Time ▲ byte 1 bit 3,
   Temp ▼ byte 2 bit 0, F/C byte 4 bit 3, Temp ▲ byte 5 bit 0. Display RAM: address 0 holds the °F/°C LEDs,
