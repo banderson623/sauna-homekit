@@ -13,6 +13,8 @@ struct SaunaModel {
 
   // Not on the display, so these are what we last asked for
   bool sessionOn = false;    // ON/OFF pressed to heating. Boots off, no auto-restart (#6)
+  bool startedHere = false;  // started from HomeKit, so we may top up the panel's timer
+  int elapsedMin = 0;        // minutes since start()
   bool interiorLight = false;
   int interiorColor = 0;     // index into INTERIOR_HUES, the order Light C steps through
   bool exteriorLight = false;
@@ -20,13 +22,17 @@ struct SaunaModel {
 
   void start();
   void stop();
+  void topUpTimer();  // call each time timerMin changes
   void simulate();  // call every loop()
 };
 
 // From the owner's manual: target 67–158°F (25–70°C), timer 0–90 min, counting from the start.
-// The sauna always heats to its maximum, and a session is one full timer.
+// The sauna always heats to its maximum. A session started from HomeKit gets its timer set back
+// to 90 when it reaches 60, as long as the whole session stays within 2 hours.
 const float TARGET_C = 70;
-const int SESSION_MIN = 90;
+const int PANEL_TIMER_MIN = 90;
+const int TOP_UP_AT_MIN = 60;
+const int MAX_SESSION_MIN = 120;
 
 // "Sauna Ready" turns on once it's this warm during a session
 const float READY_C = (130 - 32) / 1.8;

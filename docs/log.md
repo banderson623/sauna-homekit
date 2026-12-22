@@ -49,6 +49,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   `timerMin`, `delayedStart`) vs. ones we can only track ourselves (`sessionOn`, lights). From the manual: target
   max is 158°F, not 153°F, and the panel timer caps a session at 90 min, so the 2-hour session can't happen.
   The Heat tile now shows Idle while the heaters cycle off at the target. Still simulation only.
+- Back to 2-hour sessions: for a session started from HomeKit, the firmware sets the panel's timer back to 90
+  when it reaches 60 (30 min in), never past 2 hours in all. On the real sauna that's Time ▲ presses, only
+  while armed. Sessions started at the panel keep the factory 90-minute limit.
 
 ## 12/21/26
 

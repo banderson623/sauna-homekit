@@ -11,12 +11,29 @@ void SaunaModel::start() {
     return;
   }
   sessionOn = true;
-  timerMin = SESSION_MIN;
+  startedHere = true;
+  elapsedMin = 0;
+  timerMin = PANEL_TIMER_MIN;
   Serial.println("Sauna: heat on");
+}
+
+// Sets the panel's timer back to 90 at 60, never past MAX_SESSION_MIN in all. A session started
+// at the panel is left alone. On the real sauna this presses Time ▲ (only while armed, #5) and
+// trusts the timer digits the display shows afterward.
+void SaunaModel::topUpTimer() {
+  if (!startedHere || timerMin > TOP_UP_AT_MIN) {
+    return;
+  }
+  int t = min(PANEL_TIMER_MIN, MAX_SESSION_MIN - elapsedMin);
+  if (t > timerMin) {
+    timerMin = t;
+    Serial.printf("Sauna: timer back to %d min (%d min in)\n", t, elapsedMin);
+  }
 }
 
 void SaunaModel::stop() {
   sessionOn = false;
+  startedHere = false;
   timerMin = 0;
   Serial.println("Sauna: heat off");
 }
@@ -37,8 +54,11 @@ void SaunaModel::simulate() {
 
   if (sessionOn && ++seconds >= 60) {
     seconds = 0;
+    elapsedMin++;
     if (--timerMin <= 0) {
       stop();
+    } else {
+      topUpTimer();
     }
   }
 }

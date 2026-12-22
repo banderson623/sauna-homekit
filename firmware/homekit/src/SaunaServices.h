@@ -24,7 +24,7 @@ struct SaunaTemperature : Service::TemperatureSensor {
 
 // The panel's "IR heating panels on" button. A HeaterCooler (Heat mode only, no target) so the
 // Home app files it under Climate instead of "Other". Runs until turned off or the panel's
-// timer reaches 00 (SESSION_MIN). Shows Heating while the HEATING LED is lit and Idle while it cycles off.
+// timer reaches 00 (2 hours at most, see topUpTimer). Shows Heating while the HEATING LED is lit and Idle while it cycles off.
 struct SaunaHeat : Service::HeaterCooler {
   SpanCharacteristic *active, *state, *current;
 

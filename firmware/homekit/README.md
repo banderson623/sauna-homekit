@@ -13,18 +13,20 @@ target to set.
 | Home app tile | HomeKit service | Notes |
 | --- | --- | --- |
 | Temperature | `TemperatureSensor` | Current temperature only. A Thermostat would offer a target, and we don't want one. |
-| Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Shows Heating while the panel's HEATING LED is lit and Idle while it cycles off at the target. A session lasts until Heat is turned off or the panel's 90-minute timer runs out. |
+| Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Shows Heating while the panel's HEATING LED is lit and Idle while it cycles off at the target. A session lasts until Heat is turned off, 2 hours at most. |
 | Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. The board's RGB LED (GPIO 38; 48 on some boards) shows the same color. |
 | Exterior Light | `LightBulb` | On/off. |
 | Sauna Ready | `OccupancySensor` | Turns on once Heat is on and it's past 130°F. Turn on its notifications in the tile's settings to get a "Sauna Ready" alert. |
 
-**No timer tile.** A session runs until Heat is turned off or the panel's own timer, 90 minutes at most,
-reaches 00 (`SESSION_MIN` in `SaunaModel.h`). HomeKit has no timer service; we tried a `Valve` (filed
+**No timer tile.** A session runs until Heat is turned off or the panel's own timer reaches 00. The
+panel's timer only goes to 90 minutes, so for a session started from HomeKit the firmware sets it back
+to 90 when it gets to 60 (30 minutes in), which makes **2 hours** in all (`topUpTimer()` in
+`SaunaModel.cpp`). It never tops up past 2 hours, and it leaves sessions started at the panel alone. HomeKit has no timer service; we tried a `Valve` (filed
 under "Water" with a faucet icon) and a `Fan` whose speed was minutes, and neither felt right.
 
 **Simulation.** Once a second, while a session is on, the simulated heaters cycle to hold 158°F and the
-temperature follows (time constant 5 min); otherwise it drifts back toward 70°F. The timer ends the
-session after 90 minutes. Heat always boots **off**, with no restart after power loss
+temperature follows (time constant 5 min); otherwise it drifts back toward 70°F. The timer gets topped up once
+and ends the session after 2 hours. Heat always boots **off**, with no restart after power loss
 ([safety.md](../../docs/safety.md) #6).
 
 **What comes later.** [`SaunaModel`](src/SaunaModel.h) is the one place the state lives, split by
