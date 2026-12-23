@@ -22,6 +22,7 @@ python3 draw.py && for f in schematic breadboard; do rsvg-convert -z 2 $f.svg -o
 | SparkFun BOB-12009 level converter | yes | needs its header pins soldered on |
 | Full-size breadboard (63 rows) + jumpers | yes? | |
 | 6-pin male header for the gray plug | to get | Looks like **JST XH**. Measure pin 1 to pin 6, center to center: 12.5 mm = XH, 10 mm = PH. For XH, a strip of ordinary 0.1" header pins is close enough for a test; for permanent use, get a keyed XH header |
+| SSD1306 display, 4-pin I2C | yes | shows status |
 | R1–R4, 330 Ω | to get | limit the current if a pin is ever set to output by mistake |
 | F1, 0.5 A resettable fuse (PTC) | to get | protects the ceiling box if something shorts on the breadboard |
 | C1, 470 µF electrolytic, 10 V or more | to get | covers short Wi-Fi current bursts |
@@ -47,7 +48,7 @@ If the load test fails, leave J1 out for good and power the ESP32 from its own 5
 
 ## Hole by hole
 
-Rails: **both red rails are 5 V, both black rails are GND.** 3.3 V is only ever the one wire W11.
+Rails: **both red rails are 5 V, both black rails are GND.** 3.3 V is only on W11 and D2, never on a rail.
 
 | Wire | From | To | Carries |
 | --- | --- | --- | --- |
@@ -83,6 +84,26 @@ Rails: **both red rails are 5 V, both black rails are GND.** 3.3 V is only ever 
   read 3V3, 3V3, RST, 4, 5, 6, 7 … 5V, G. The other side of the ESP32 lands in column i or j, depending on
   the board's width; nothing connects there.
 - Some breadboards split the rails in the middle. If yours does (a gap in the red and black lines), bridge each one.
+
+## Status display
+
+A 4-pin SSD1306 (I2C). It runs on 3.3 V from the ESP32 and has nothing to do with the sauna's bus.
+No firmware for it yet.
+
+| Wire | From | To | Carries |
+| --- | --- | --- | --- |
+| display | j28–j31 | | SDA, SCL, VCC, GND |
+| D1 | i31 (GND) | top GND, row 36 | GND |
+| D2 | h30 (VCC) | a43 (second 3V3 pin) | 3.3 V, **not** the 5 V rail |
+| D3 | g29 (SCL) | a51 (GPIO 17) | I2C clock |
+| D4 | f28 (SDA) | a52 (GPIO 18) | I2C data |
+
+- **Match the names printed on the display, not the positions.** Some modules swap GND and VCC, and
+  reversed power can kill the display. If yours is in a different order, move D1–D4 to match.
+- It sits upside down so its body hangs over the unused end of the top rails. Firmware rotates the picture
+  180°. Four longer jumpers to the same holes also work if you'd rather mount it elsewhere.
+- If it has 6 or 7 pins (CS, DC, RES), it's the SPI version and this wiring doesn't apply.
+- Why 3.3 V: most modules pull SDA and SCL up to VCC, and the ESP32's pins can't take 5 V.
 
 ## Power rule
 

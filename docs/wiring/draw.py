@@ -3,7 +3,8 @@
 Run: python3 draw.py   (then rsvg-convert -z 2 X.svg -o X.png)
 """
 COLOR = {"GND": "#222222", "5V": "#d62828", "3V3": "#f77f00", "STB_A": "#1d6fd1",
-         "STB_B": "#8e44ad", "CLK": "#b8860b", "DIO": "#2a9d4a"}
+         "STB_B": "#8e44ad", "CLK": "#b8860b", "DIO": "#2a9d4a",
+         "SCL": "#d6336c", "SDA": "#0b8fa8"}
 
 # ---------- what plugs in where. Holes are column+row ("a45") or rails: T+ T- (top), B+ B- (bottom) ----------
 SAUNA = [("1 GND", "f3"), ("2 5V", "f4"), ("3 STB a", "f5"), ("4 STB b", "f6"), ("5 CLK", "f7"), ("6 DIO", "f8")]
@@ -28,6 +29,11 @@ WIRES = [
 ]
 RESISTORS = [("R1", "DIO", "d18", "e28"), ("R2", "CLK", "c19", "d29"),
              ("R3", "STB_B", "b22", "c30"), ("R4", "STB_A", "a23", "b31")]
+# display: turned around so its pins sit in column j and its body hangs over the unused end of the top rails
+OLED = [("SDA", "j28"), ("SCL", "j29"), ("VCC", "j30"), ("GND", "j31")]
+# label, net, from, to, row where the wire turns, how far below row a it runs (None = goes up to the rail)
+OLED_WIRES = [("D1", "GND", "i31", "T-36", 36, None), ("D2", "3V3", "h30", "a43", 37, 22),
+              ("D3", "SCL", "g29", "a51", 35, 137), ("D4", "SDA", "f28", "a52", 33, 157)]
 FUSE = ("g4", "g2")
 CAP = ("B+55", "B-55")
 
@@ -48,7 +54,8 @@ def check():
             x = parent[x]
         return x
 
-    for name, net, a, b, lane in WIRES:
+    for w in WIRES + OLED_WIRES:
+        name, net, a, b = w[:4]
         parent[find(strip(a))] = find(strip(b))
     for name, net, a, b in RESISTORS:   # series parts count as connections here
         parent[find(strip(a))] = find(strip(b))
@@ -63,12 +70,15 @@ def check():
     for i in range(22):
         pins["esp J1-%d %s" % (i + 1, ESP_J1[i])] = "L%d" % (ESP_ROW + i)
         pins["esp J3-%d %s" % (i + 1, ESP_J3[i])] = "R%d" % (ESP_ROW + i)
+    for name, hole in OLED:
+        pins["oled " + name] = strip(hole)
     pins["C1 +"], pins["C1 -"] = strip(CAP[0]), strip(CAP[1])
 
     want = [
-        {"sauna 1 GND", "conv GND (hv)", "conv GND (lv)", "esp J1-22 G", "C1 -"},
+        {"sauna 1 GND", "conv GND (hv)", "conv GND (lv)", "esp J1-22 G", "C1 -", "oled GND"},
         {"sauna 2 5V", "conv HV", "esp J1-21 5V", "C1 +"},
-        {"conv LV", "esp J1-1 3V3"},
+        {"conv LV", "esp J1-1 3V3"}, {"esp J1-2 3V3", "oled VCC"},
+        {"esp J1-10 17", "oled SCL"}, {"esp J1-11 18", "oled SDA"},
         {"sauna 3 STB a", "conv HV4"}, {"conv LV4", "esp J1-4 4"},
         {"sauna 4 STB b", "conv HV3"}, {"conv LV3", "esp J1-5 5"},
         {"sauna 5 CLK", "conv HV2"}, {"conv LV2", "esp J1-6 6"},
@@ -87,9 +97,9 @@ def check():
 
     used = {}
     ends = [FUSE[0], FUSE[1], CAP[0], CAP[1]]
-    for name, hole in SAUNA:
+    for name, hole in SAUNA + OLED:
         ends.append(hole)
-    for w in WIRES + RESISTORS:
+    for w in WIRES + OLED_WIRES + RESISTORS:
         ends += [w[2], w[3]]
     for i in range(6):
         ends += ["e%d" % (CONV_ROW + i), "g%d" % (CONV_ROW + i)]
@@ -141,12 +151,12 @@ def save(name, w, h):
 # ---------- breadboard ----------
 P = 23
 X0 = 60
-Y = {"T-": 130, "T+": 153}
+Y = {"T-": 160, "T+": 183}
 for i, c in enumerate("jihgf"):
-    Y[c] = 275 + i * P
+    Y[c] = 305 + i * P
 for i, c in enumerate("edcba"):
-    Y[c] = 275 + 4 * P + 3 * P + i * P
-Y["B+"] = Y["a"] + 150
+    Y[c] = 305 + 4 * P + 3 * P + i * P
+Y["B+"] = Y["a"] + 192
 Y["B-"] = Y["B+"] + P
 
 
@@ -160,7 +170,7 @@ def breadboard():
     text(40, 42, "Breadboard layout", 26, anchor="start", weight="bold")
     text(40, 68, "Holes match a full-size (63-row) breadboard. The gaps beside the rails are drawn wider than real so the wires are visible.",
          15, "#555", "start")
-    rect(X0 - 14, 104, 64 * P + 28, Y["B-"] + 30 - 104, "#f4f1ea", "#c9c3b4", 10)
+    rect(X0 - 14, 134, 64 * P + 28, Y["B-"] + 30 - 134, "#f4f1ea", "#c9c3b4", 10)
     rect(X0 - 4, Y["f"] + P * 1.05, 64 * P + 8, P * 0.9, "#e2ddd0", rx=2)
     for r, col in (("T-", "#222"), ("T+", "#d62828"), ("B+", "#d62828"), ("B-", "#222")):
         off = -13 if r in ("T-", "B+") else 13
@@ -172,7 +182,7 @@ def breadboard():
         for k in Y:
             add('<rect x="%.1f" y="%.1f" width="7" height="7" rx="1.5" fill="#b9b3a4"/>' % (X0 + n * P - 3.5, Y[k] - 3.5))
         if n == 1 or n % 5 == 0:
-            text(X0 + n * P, 98, n, 12, "#666")
+            text(X0 + n * P, 128, n, 12, "#666")
             text(X0 + n * P, Y["B-"] + 45, n, 12, "#666")
     for c in "abcdefghij":
         text(X0 + 4, Y[c] + 4, c, 12, "#777")
@@ -196,7 +206,7 @@ def breadboard():
         x = X0 + (ESP_ROW + i) * P
         for y in (top, bot):
             dot(x, y, "#e9c46a", 5)
-        hot = i in (0, 3, 4, 5, 6, 20, 21)
+        hot = i in (0, 1, 3, 4, 5, 6, 9, 10, 20, 21)
         text(x, bot - 11, ESP_J1[i], 11.5 if hot else 10, "#ffe08a" if hot else "#93a1ab", weight="bold" if hot else "normal")
         text(x, top + 20, ESP_J3[i], 10, "#93a1ab")
 
@@ -268,6 +278,31 @@ def breadboard():
         w = 9 * len(name) + 8
         rect(lx - w / 2, ly - 8, w, 16, "#fff", col, 4, 1.5)
         text(lx, ly + 4.5, name, 12, col, weight="bold")
+    for name, net, a, b, turn, depth in OLED_WIRES:
+        (ax, ay), (bx, by) = xy(a), xy(b)
+        tx = X0 + turn * P
+        pts = [(ax, ay), (tx, ay), (bx, by)]
+        if depth:
+            pts = [(ax, ay), (tx, ay), (tx, Y["a"] + depth), (bx, Y["a"] + depth), (bx, by)]
+        col = COLOR[net]
+        path(pts, col)
+        dot(ax, ay, col, 5.5)
+        dot(bx, by, col, 5.5)
+        ly = Y["e"] - 32 if depth else Y["j"] - 60
+        rect(tx - 13, ly - 8, 26, 16, "#fff", col, 4, 1.5)
+        text(tx, ly + 4.5, name, 12, col, weight="bold")
+
+    # display, upside down as seen from here
+    x1, x2 = X0 + 24.4 * P, X0 + 34.6 * P
+    ytop = Y["j"] - 225
+    rect(x1, ytop, x2 - x1, Y["j"] + 12 - ytop, "#17427a", "#0b2545", 6)
+    rect(x1 + 10, ytop + 40, x2 - x1 - 20, 125, "#05070a", "#333", 3)
+    text((x1 + x2) / 2, ytop + 95, "SSD1306 display", 18, "#8fe3ff", weight="bold")
+    text((x1 + x2) / 2, ytop + 118, "(mounted upside down)", 13, "#8fe3ff")
+    for name, hole in OLED:
+        x, y = xy(hole)
+        dot(x, y, "#e9c46a")
+        text(x, y - 12, name, 9.5, "#fff", weight="bold")
     x, y = xy("a62")
     text(x - 18, y + 78, "J1: pull this out", 14, COLOR["5V"], "end", "bold")
     text(x - 18, y + 96, "before plugging in USB", 14, COLOR["5V"], "end", "bold")
@@ -275,12 +310,13 @@ def breadboard():
     y = Y["B-"] + 135
     x = 60
     for key, label in (("GND", "GND"), ("5V", "5 V"), ("3V3", "3.3 V"), ("STB_A", "STB a (GPIO 4)"), ("STB_B", "STB b (GPIO 5)"),
-                       ("CLK", "CLK (GPIO 6)"), ("DIO", "DIO (GPIO 7)")):
+                       ("CLK", "CLK (GPIO 6)"), ("DIO", "DIO (GPIO 7)"),
+                       ("SCL", "SCL (GPIO 17)"), ("SDA", "SDA (GPIO 18)")):
         path([(x, y), (x + 34, y)], COLOR[key], 6, False)
         text(x + 44, y + 5, label, 15, anchor="start")
-        x += 75 + 9 * len(label)
-    text(x + 10, y + 5, "R1–R4: 330 Ω    F1: 0.5 A resettable fuse", 15, anchor="start")
-    save("breadboard.svg", 1610, y + 35)
+        x += 62 + 8 * len(label)
+    text(60, y + 32, "R1–R4: 330 Ω.   F1: 0.5 A resettable fuse.", 15, anchor="start")
+    save("breadboard.svg", 1610, y + 55)
 
 
 # ---------- schematic ----------
@@ -297,7 +333,7 @@ def schematic():
     ys = {"3V3": 270, "STB_A": 350, "STB_B": 410, "CLK": 470, "DIO": 530}
     pin_box(50, 215, 130, 395, "Spare cable", "6-pin, ceiling box", "#efeef6")
     pin_box(520, 235, 220, 355, "Level converter", "SparkFun BOB-12009", "#fbe6e6")
-    pin_box(1070, 215, 190, 395, "ESP32-S3", "dev board, left header", "#e6eef5")
+    pin_box(1070, 215, 190, 395, "ESP32-S3", "dev board", "#e6eef5")
     text(630, 420, "5 V  ⇄  3.3 V", 17, "#701018", weight="bold")
     text(630, 442, "10k pull-ups", 13, "#701018")
     text(630, 459, "on both sides", 13, "#701018")
@@ -350,6 +386,13 @@ def schematic():
     text(350, ys["STB_B"] - 10, "real panel", 13, COLOR["STB_B"])
     text(350, ys["CLK"] - 10, "clock from ceiling box", 13, COLOR["CLK"])
     text(350, ys["DIO"] - 10, "data, shared", 13, COLOR["DIO"])
+    # display
+    pin_box(1470, 330, 170, 255, "Display", "SSD1306, I2C", "#e4f3f7")
+    for net, label, y, gpio in (("3V3", "VCC", 365, "3V3"), ("SCL", "SCL", 425, "GPIO 17"),
+                                ("SDA", "SDA", 485, "GPIO 18"), ("GND", "GND", 545, "G")):
+        path([(1260, y), (1470, y)], COLOR[net], 4, False)
+        text(1250, y + 5, gpio, 15, anchor="end", weight="bold")
+        text(1482, y + 5, label, 15, anchor="start", weight="bold")
     # GND
     c = COLOR["GND"]
     path([(180, 585), (220, 585), (220, ygnd), (1030, ygnd), (1030, 585), (1070, 585)], c, 4, False)
@@ -361,7 +404,7 @@ def schematic():
     text(420, ygnd - 12, "GND (both black rails)", 15, weight="bold")
     text(40, 710, "For now GPIO 4–7 are inputs only. DIO is the one line that would ever be driven, and only after bench testing (safety.md rule 4).",
          14, "#555", "start")
-    save("schematic.svg", 1310, 735)
+    save("schematic.svg", 1690, 735)
 
 
 check()

@@ -2,6 +2,11 @@
 
 Newest first. Note what was tried, what was seen, and links to captures or photos.
 
+## 12/22/26
+
+- Added an SSD1306 status display to the [wiring](wiring/README.md#status-display): I2C on GPIO 17 (SCL) and 18 (SDA),
+  3.3 V from the ESP32. Breadboard build started.
+
 ## 12/21/26
 
 - **Breadboard wiring drawn** ([wiring](wiring/README.md)): spare cable → BOB-12009 → GPIO 4–7 (STB a, STB b, CLK,
