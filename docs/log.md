@@ -6,7 +6,7 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 - **Fully off looks different on the bus:** the frames keep coming, but display RAM is all `00`, POWER LED included. So the
   firmware can tell off from awake. Heat on, or either light on, now wakes the sauna first if it's off (no heat for the lights).
-  Flashed; not tried on the sauna yet.
+  **Confirmed on the real sauna:** a light from fully off woke it with no heat, and Heat from fully off woke it and lit HEATING.
 - Light states are saved in the ESP32's flash and restored after an update or crash. After losing power they're assumed off.
 - The control tests caught a start being held while there was no signal and sent when it came back. Fixed: it's dropped.
 - Interior light colors, in button order: **white, red, green, blue, orange, yellow, purple, color cycle**, then white again. The Home
