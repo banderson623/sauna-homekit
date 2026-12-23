@@ -25,6 +25,7 @@ struct SaunaModel {
   // Asked for from the Home app and not done yet. -1 = nothing
   int heatWant = -1;
   int timerGoal = -1;
+  bool targetWant = false;  // set the panel's target to TARGET_F
 
   void start();
   void stop();
@@ -35,9 +36,11 @@ struct SaunaModel {
 };
 
 // From the owner's manual: target 67–158°F (25–70°C), timer 0–90 min, counting from the start.
-// The sauna always heats to its maximum. A session started from HomeKit gets its timer set back
+// Starting heat from HomeKit sets the target to TARGET_F. A session started from HomeKit gets its timer set back
 // to 90 when it reaches 60, as long as the whole session stays within 2 hours.
-const float TARGET_C = 70;
+const int TARGET_F = 157;
+const int TARGET_F_IN_C = 69;  // if the panel is showing °C
+const float TARGET_C = (TARGET_F - 32) / 1.8;
 const int PANEL_TIMER_MIN = 90;
 const int TOP_UP_AT_MIN = 60;
 const int MAX_SESSION_MIN = 120;

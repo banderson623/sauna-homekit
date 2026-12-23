@@ -12,7 +12,7 @@ Until it hears the bus, HomeKit shows a **simulated** sauna, so everything can b
 ## Accessory model
 
 One accessory named **Sauna**: see the temperature, turn the IR heating panels on and off (Heat), and run
-the two lights. The sauna always heats to its maximum, 158°F (70°C, from the owner's manual), so there's no
+the two lights. Starting heat from the Home app sets the target to 157°F (the panel's maximum is 158°F), so there's no
 target to set.
 
 | Home app tile | HomeKit service | Notes |
@@ -68,9 +68,9 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 
 | Home app | What it does |
 | --- | --- |
-| Heat on | One ON/OFF press, then waits for HEATING to light. No second try |
+| Heat on | One ON/OFF press, then waits for HEATING to light. No second try. Then sets the target to **157°F** (`TARGET_F`) |
 | Heat off | One ON/OFF press. Presses again if HEATING is still lit |
-| Timer | Presses Time ▲ or ▼ until the display shows the minutes, about a second per minute |
+| Timer | Holds Time ▲ or ▼ for a change of 12 minutes or more and lets go early ([`ButtonHold.h`](src/ButtonHold.h)), then taps, then checks the display and corrects |
 | Lights | One press; the interior light goes off with a 1.5 s hold. Colors can't be picked yet |
 
 - **Heat can be turned on from anywhere, with no arming step** ([safety.md](../../docs/safety.md) #5). Nothing checks that the
@@ -80,7 +80,9 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 - Nothing is pressed at startup, and a press that can't go out (no signal) is dropped, not saved for later.
 - It checks that one slot is empty and the other has a panel in it, so the wiring order doesn't matter.
 - DIO is open drain and an output only during a press. It lets go at once if the real panel is addressed or the clock stops.
-- Temp, SET and F/C are never pressed. `PANEL_CONTROL` in `SaunaBus.h` turns all control off.
+- While the target is being set, the panel shows it on the temperature digits, so HomeKit's temperature holds still for 6.5 s after
+  any Temp press.
+- SET and F/C are never pressed. `PANEL_CONTROL` in `SaunaBus.h` turns all control off.
 - **Light tiles show that a press was sent, not that the light changed**, because lights aren't on the display. After a restart they're
   assumed off, so restart with both off.
 

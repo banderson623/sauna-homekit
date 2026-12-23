@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- Starting heat from HomeKit now sets the target to **157°F**. Timer and target use held buttons for big changes and quick taps for
+  small ones, instead of one press a second. Tested against pretend control boxes with different hold speeds; how the real one
+  behaves (does holding speed it up, does the target wrap at 158) is still to see.
 - **Heat and timer control from HomeKit** through the empty panel slot. Logic tested against a pretend control box
   (`firmware/homekit/test/control`), which caught a bug where on-then-off left the heat running. **Heat on and off confirmed on the real sauna.**
   Brian waived the arming step ([safety.md](safety.md) #5). No bench test of the electrical side beyond the live light presses.

@@ -15,7 +15,7 @@ fi
 diff expected.txt "$tmp/out" && echo "replay OK"
 status=$?
 # Heat and timer logic. The stubs in control/ stand in for Arduino.h and SaunaBus.h, so the sources are copied beside them
-cp control/* ../src/SaunaControl.h ../src/SaunaModel.h ../src/SaunaModel.cpp ../src/PanelDecoder.h "$tmp/"
-c++ -std=c++17 -I"$tmp" -o "$tmp/control" "$tmp/control.cpp" "$tmp/SaunaModel.cpp" && "$tmp/control" | grep -E "FAIL|ALL PASSED" || status=1
+cp control/* ../src/SaunaControl.h ../src/ButtonHold.h ../src/SaunaModel.h ../src/SaunaModel.cpp ../src/PanelDecoder.h "$tmp/"
+c++ -std=c++17 -I"$tmp" -o "$tmp/control" "$tmp/control.cpp" "$tmp/SaunaModel.cpp" && "$tmp/control" | grep -E "FAIL|ALL PASSED|goal" || status=1
 rm -r "$tmp"
 exit $status

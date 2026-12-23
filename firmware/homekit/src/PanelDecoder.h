@@ -22,8 +22,11 @@ const int KEY_INTERIOR = 3 * 8 + 0;
 const int KEY_ON_OFF = 4 * 8 + 0;
 const int KEY_TIME_DOWN = 1 * 8 + 0;
 const int KEY_TIME_UP = 1 * 8 + 3;
+const int KEY_TEMP_DOWN = 2 * 8 + 0;
+const int KEY_TEMP_UP = 5 * 8 + 0;
 
 const uint32_t SETTLE_MS = 1500;      // the panel blinks ~0.5 s on and off while a value is being set
+const uint32_t SETTING_MS = 6500;     // how long the target can stay on the temperature digits after a Temp press
 const uint32_t LONG_PRESS_MS = 1000;  // the interior button held this long means off. A guess, to confirm
 
 inline int tempDigit(uint8_t b) {
@@ -62,6 +65,20 @@ inline int timerDigit(uint8_t b) {
   return UNKNOWN;
 }
 
+inline int twoDigits(int tens, int ones) {
+  return ones < 0 || tens == UNKNOWN ? BLANK : (tens > 0 ? tens * 10 : 0) + ones;
+}
+
+// The numbers in a display frame's 14 bytes, or BLANK. The hundreds digit's wiring is unknown, but it can only be a 1
+inline int tempIn(const uint8_t *ram) {
+  int t = twoDigits(tempDigit(ram[4]), tempDigit(ram[6]));
+  return t >= 0 && ram[2] ? t + 100 : t;
+}
+
+inline int timerIn(const uint8_t *ram) {
+  return twoDigits(timerDigit(ram[8]), timerDigit(ram[10]));
+}
+
 // A number that only counts once it has stopped changing (and blinking)
 struct Settled {
   int candidate = BLANK;
@@ -92,6 +109,8 @@ struct PanelDecoder {
   bool exteriorLight = false;  // the lights aren't on the display: counted from button presses,
   bool interiorLight = false;  // assuming they start off
   int interiorSteps = 0;
+
+  uint32_t settingUntil = 0;   // the temperature digits may be the target until then
 
   uint8_t lastRam[14] = {};
   // Per panel slot, because their replies alternate
@@ -152,20 +171,22 @@ struct PanelDecoder {
 
     // In SET mode the digits are the delayed start's hours and minutes
     bool program = led(LED_PROGRAM);
-    int tens = tempAt(1);
-    int ones = tempAt(2);
-    int t = BLANK;
-    if (!program && ones >= 0 && tens != UNKNOWN) {
-      t = (tempAt(0) == 1 ? 100 : 0) + (tens > 0 ? tens * 10 : 0) + ones;
-      t = t * 2 + (led(LED_F) ? 1 : 0);
-    }
-    temp.see(t, ms);
-
-    tens = timerAt(0);
-    ones = timerAt(1);
-    timer.see(!program && ones >= 0 && tens != UNKNOWN ? (tens > 0 ? tens * 10 : 0) + ones : BLANK, ms);
+    int t = program || settingTemp(ms) ? BLANK : tempIn(ram);
+    temp.see(t < 0 ? BLANK : t * 2 + (led(LED_F) ? 1 : 0), ms);
+    timer.see(program ? BLANK : timerIn(ram), ms);
     if (timer.value == 0) {
       sessionOn = false;
+    }
+  }
+
+  bool settingTemp(uint32_t ms) const {
+    return settingUntil && (int32_t)(settingUntil - ms) > 0;
+  }
+
+  // Call while a button is down, whoever is pressing it
+  void held(int k, uint32_t ms) {
+    if (k == KEY_TEMP_UP || k == KEY_TEMP_DOWN) {
+      settingUntil = ms + SETTING_MS;
     }
   }
 
@@ -181,6 +202,7 @@ struct PanelDecoder {
         }
       }
     }
+    held(k, ms);
     bool same = k == lastKey[slot];
     lastKey[slot] = k;
     if (!same || k == key[slot]) {

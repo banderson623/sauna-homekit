@@ -30,6 +30,7 @@ void workHeat(const PanelDecoder &panel, uint32_t &startedMs) {
     startedMs = millis();
     sauna.elapsedMin = 0;
     sauna.heatWant = -1;
+    sauna.targetWant = true;
     Serial.println("Sauna: heat is on");
     return;
   }
@@ -51,43 +52,92 @@ void workHeat(const PanelDecoder &panel, uint32_t &startedMs) {
   }
 }
 
-// Steps the timer a minute at a time until the display shows the goal
-void workTimer(const PanelDecoder &panel) {
-  static int working = -1;
-  static int steps = 0;
-  static uint32_t pressMs = 0;
-  if (sauna.timerGoal != working) {
-    working = sauna.timerGoal;
-    steps = 0;
-    pressMs = millis() - 1000;
+// Gets a number on the panel to a goal with its arrow buttons: holds for a big change, then taps without waiting
+// for each one, then looks at the display and corrects.
+struct Stepper {
+  const char *name;
+  int upKey, downKey;
+  bool temp;               // the target only shows after a Temp press, and only for about 5 s
+  int working = -1;
+  int rounds = 0;
+  int taps = 0;            // still to send
+  int sent = 0;
+  int before = 0;
+  int key = 0;
+  bool canHold = true;
+  bool held = false;
+  uint32_t pressMs = 0;
+  uint32_t startMs = 0;
+  int tapReads = 4;        // ~80 ms. Grows if the panel misses taps
+
+  Stepper(const char *name, int upKey, int downKey, bool temp) : name(name), upKey(upKey), downKey(downKey), temp(temp) {}
+
+  // Returns the goal, or -1 once it's done or given up
+  int work(const PanelDecoder &panel, int goal, int highest) {
+    if (goal != working) {
+      working = goal;
+      rounds = taps = sent = 0;
+      held = false;
+      canHold = true;
+      startMs = millis();
+      pressMs = startMs - 10000;
+    }
+    if (goal < 0) {
+      return -1;
+    }
+    if (pressing()) {
+      pressMs = millis();
+      return goal;
+    }
+    if (!panel.seen || panel.led(LED_PROGRAM) || rounds > 15) {
+      Serial.printf("Sauna: couldn't set the %s\n", name);
+      return working = -1;
+    }
+    if (taps > 0) {
+      if (pressButton(key, tapReads)) {
+        taps--;
+      }
+      return goal;
+    }
+    if (temp && millis() - pressMs > 3000) {
+      // One press down brings the target up on the display
+      sent = 0;
+      if (pressButton(downKey, 8)) {
+        rounds++;
+      }
+      return goal;
+    }
+    // The digits blink while they're being set. Wait for a lit reading from after the last press
+    int shown = temp ? tempIn(panel.ram) : timerIn(panel.ram);
+    if (shown < 0 || (int32_t)(panel.lastMs - pressMs) < 220) {
+      return goal;
+    }
+    int moved = abs(shown - before);
+    if (held && moved < 3) {
+      canHold = false;
+    }
+    if (sent && moved < sent && tapReads < 8) {
+      tapReads += 2;
+    }
+    held = false;
+    sent = 0;
+    if (shown == goal) {
+      Serial.printf("Sauna: %s set to %d in %.1f s\n", name, shown, (millis() - startMs) / 1000.0);
+      return working = -1;
+    }
+    rounds++;
+    before = shown;
+    key = goal > shown ? upKey : downKey;
+    int away = abs(goal - shown);
+    if (canHold && away >= 12) {
+      // Stop further short of the top, where going past could wrap around to the bottom
+      held = holdButton(key, shown, goal, goal >= highest - 1 ? 7 : 3);
+    } else {
+      taps = sent = away;
+    }
+    return goal;
   }
-  if (working < 0 || sauna.heatWant >= 0) {
-    return;
-  }
-  if (pressing()) {
-    pressMs = millis();
-    return;
-  }
-  if (!panel.seen || panel.led(LED_PROGRAM) || steps > 95) {
-    sauna.timerGoal = -1;
-    Serial.println("Sauna: couldn't set the timer");
-    return;
-  }
-  // The digits blink while they're being set. Wait for a lit reading from after the last press
-  int tens = panel.timerAt(0);
-  int ones = panel.timerAt(1);
-  if (ones < 0 || tens == UNKNOWN || (int32_t)(panel.lastMs - pressMs) < 250) {
-    return;
-  }
-  int shown = max(tens, 0) * 10 + ones;
-  if (shown == working) {
-    sauna.timerGoal = -1;
-    Serial.printf("Sauna: timer set to %d min\n", shown);
-  } else if (pressButton(shown < working ? KEY_TIME_UP : KEY_TIME_DOWN, 6)) {
-    steps++;
-    pressMs = millis();
-  }
-}
+};
 
 // A session started from HomeKit gets its timer set back to 90 at 60, for 2 hours in all, and is turned off
 // at 2 hours whatever the timer says
@@ -97,6 +147,7 @@ void workSession(uint32_t startedMs) {
   }
   if (!sauna.sessionOn && !sauna.heatersOn) {
     sauna.startedHere = false;
+    sauna.targetWant = false;
     sauna.timerGoal = -1;
     return;
   }
@@ -120,7 +171,20 @@ void controlSauna(const PanelDecoder &panel) {
   if (!sauna.live) {
     return;
   }
+  static Stepper target("target", KEY_TEMP_UP, KEY_TEMP_DOWN, true);
+  static Stepper timer("timer", KEY_TIME_UP, KEY_TIME_DOWN, false);
+  if (sauna.heatWant >= 0) {
+    releaseHold();  // turning heat off can't wait for the timer
+  }
   workHeat(panel, startedMs);
-  workTimer(panel);
+  if (sauna.heatWant < 0) {
+    bool f = panel.led(LED_F);
+    if (sauna.targetWant) {
+      sauna.targetWant = target.work(panel, f ? TARGET_F : TARGET_F_IN_C, f ? 158 : 70) >= 0;
+    } else {
+      target.work(panel, -1, 0);
+      sauna.timerGoal = timer.work(panel, sauna.timerGoal, PANEL_TIMER_MIN);
+    }
+  }
   workSession(startedMs);
 }

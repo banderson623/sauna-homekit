@@ -51,6 +51,7 @@ void SaunaModel::stop() {
   if (live) {
     heatWant = 0;
     timerGoal = -1;
+    targetWant = false;
     return;
   }
   sessionOn = false;

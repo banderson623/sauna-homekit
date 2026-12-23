@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <driver/gpio.h>
+#include "ButtonHold.h"
 #include "PanelDecoder.h"
 
 // Listens to the panel's bus (docs/protocol.md) on plain inputs with no pull-ups or pull-downs. It can also
@@ -33,7 +34,7 @@ struct BusFrame {
 };
 
 // A button press on its way to the empty panel slot
-const int PRESS_IDLE_READS = 5;                 // "no button" replies before and after it
+volatile int txIdle = 5;                        // "no button" replies before and after it
 const uint32_t REPLY_STALL_CYCLES = 240 * 500;  // clock stopped for 500 us (its longest pause is ~70)
 volatile int txKey = 0;                         // 0 = not pressing, and DIO is only an input
 volatile int txReads = 0;                       // how many key reads the button is held for
@@ -76,7 +77,7 @@ void IRAM_ATTR readFrame() {
         }
         // Like the TM1628: put the next bit out as CLK falls. 0 pulls DIO low, 1 lets go
         if (replying && f.bits < 48) {
-          bool held = txCount >= PRESS_IDLE_READS && txCount < PRESS_IDLE_READS + txReads;
+          bool held = txCount >= txIdle && txCount < txIdle + txReads;
           bool one = held && f.bits == txKey;  // key numbers are byte * 8 + bit, as in the frame
           REG_WRITE(one ? GPIO_OUT_W1TS_REG : GPIO_OUT_W1TC_REG, 1 << BUS_DIO);
         }
@@ -99,7 +100,7 @@ void IRAM_ATTR readFrame() {
   if (replying) {
     REG_WRITE(GPIO_OUT_W1TS_REG, 1 << BUS_DIO);
     f.ours = true;
-    if (++txCount >= PRESS_IDLE_READS * 2 + txReads) {
+    if (++txCount >= txIdle * 2 + txReads) {
       f.finished = txKey;
       txKey = 0;
     }
@@ -128,13 +129,36 @@ void countEmpty(const BusFrame &f) {
   answeredReads[f.slot] = empty ? 0 : answeredReads[f.slot] + 1;
 }
 
+// A long press that's let go when the display gets near a number. Watched from busTask, because HomeSpan can keep
+// loop() busy long enough to overshoot.
+ButtonHold hold;
+volatile bool holding = false;
+int heldValue = BLANK;
+
+void watchHold(const BusFrame &f) {
+  if (!holding) {
+    return;
+  }
+  int v = BLANK;
+  if (f.bits == 120 && f.data[0] == 0xC0) {
+    bool temp = txKey == KEY_TEMP_UP || txKey == KEY_TEMP_DOWN;
+    v = temp ? tempIn(f.data + 1) : timerIn(f.data + 1);
+  }
+  if (!txKey || hold.done(v, millis())) {
+    txReads = max(1, txCount - txIdle);
+    holding = false;
+  }
+}
+
 // Its own task, so HomeSpan being busy doesn't make us miss button presses
 void busTask(void *) {
   BusFrame f;
   while (true) {
     xQueueReceive(busFrames, &f, portMAX_DELAY);
     xSemaphoreTake(busLock, portMAX_DELAY);
+    watchHold(f);
     if (f.ours) {
+      busPanel.held(txKey, millis());
       // Count our own press once, when it's done, instead of decoding it back off the bus
       if (f.finished) {
         busPanel.pressed(f.finished);
@@ -177,10 +201,16 @@ bool pressing() {
 }
 
 // Presses a button by answering key reads as a second panel in the empty slot. The real panel keeps working,
-// and its replies are never touched. Temp, SET and F/C are never pressed. Returns false if it won't.
+// and its replies are never touched. SET and F/C are never pressed. Returns false if it won't.
+bool isArrow(int key) {
+  return key == KEY_TIME_UP || key == KEY_TIME_DOWN || key == KEY_TEMP_UP || key == KEY_TEMP_DOWN;
+}
+
+const int MAX_READS = 600;  // ~12 s
+
 bool pressButton(int key, int reads) {
-  bool allowed = key == KEY_EXTERIOR || key == KEY_INTERIOR || key == KEY_TIME_UP || key == KEY_TIME_DOWN || key == KEY_ON_OFF;
-  if (!PANEL_CONTROL || !allowed || reads < 1 || reads > 100 || pressBusy) {
+  bool allowed = key == KEY_EXTERIOR || key == KEY_INTERIOR || key == KEY_ON_OFF || isArrow(key);
+  if (!PANEL_CONTROL || !allowed || reads < 1 || reads > MAX_READS || pressBusy) {
     return false;
   }
   PanelDecoder panel = readBus();
@@ -197,13 +227,31 @@ bool pressButton(int key, int reads) {
   gpio_set_level((gpio_num_t)BUS_DIO, 1);
   gpio_set_direction((gpio_num_t)BUS_DIO, GPIO_MODE_INPUT_OUTPUT_OD);
   gpio_set_pull_mode((gpio_num_t)BUS_DIO, GPIO_FLOATING);
-  bool time = key == KEY_TIME_UP || key == KEY_TIME_DOWN;
-  pressGapMs = time ? 120 : 500;
-  if (!time) {
+  holding = false;
+  txIdle = isArrow(key) ? 2 : 5;
+  pressGapMs = isArrow(key) ? 60 : 500;
+  if (!isArrow(key)) {
     Serial.printf("Panel: pressing %s for %d reads\n", key == KEY_ON_OFF ? "ON/OFF" : key == KEY_EXTERIOR ? "exterior light" : "interior light", reads);
   }
   txKey = key;
   return true;
+}
+
+// Holds an arrow until the display is `stopShort` or so from `to`
+bool holdButton(int key, int from, int to, int stopShort) {
+  if (!isArrow(key) || !pressButton(key, MAX_READS)) {
+    return false;
+  }
+  hold.start(from, to, stopShort, millis());
+  holding = true;
+  return true;
+}
+
+void releaseHold() {
+  if (holding) {
+    holding = false;
+    txReads = max(1, txCount - txIdle);
+  }
 }
 
 // Call every loop(). Drops a press that isn't picked up (bus gone quiet), so it can't go out later
@@ -217,7 +265,7 @@ void checkPress() {
       Serial.printf("Panel: press done, answered %d key reads, %lu aborted so far\n", txCount, (unsigned long)txAborts);
     }
   }
-  if (sending && millis() - since > 4000) {
+  if (sending && millis() - since > 2500 + txReads * 25) {
     txKey = 0;
     gpio_set_direction((gpio_num_t)BUS_DIO, GPIO_MODE_INPUT);
     Serial.println("Panel: press timed out");
