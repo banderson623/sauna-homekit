@@ -4,12 +4,12 @@
 #include "ButtonHold.h"
 #include "PanelDecoder.h"
 
-// Listens to the panel's bus (docs/protocol.md) on plain inputs with no pull-ups or pull-downs. It can also
-// press buttons (pressButton, at the bottom), but only when PANEL_CONTROL is on. Otherwise nothing here
-// ever writes to a pin.
+// Listens to the panel's bus (docs/protocol.md) on plain inputs with no pull-ups or pull-downs, and presses the
+// panel's buttons (pressButton). DIO is only an output during a press.
 //
 // Read in software on purpose. The level converter's clock rises slowly, and the SPI slave hardware
 // counted extra ticks on every edge (120 bits came in as ~200).
+// The two strobes can be either way round: ours has the real panel on GPIO 4.
 #ifndef BUS_STB_B
 #define BUS_STB_A 4
 #define BUS_STB_B 5
@@ -28,7 +28,7 @@ const uint32_t FRAME_CYCLES = 240 * 6000;  // 6 ms at 240 MHz; the longest frame
 struct BusFrame {
   uint8_t data[16];
   int bits;
-  int slot;  // 0 = STB_A low, 1 = STB_B low (display writes come on both)
+  int slot;      // 0 = STB_A low, 1 = STB_B low (display writes come on both)
   bool ours;     // a key read we answered
   int finished;  // the button, on the last read of a press that went out whole
 };
@@ -133,7 +133,13 @@ void countEmpty(const BusFrame &f) {
 // loop() busy long enough to overshoot.
 ButtonHold hold;
 volatile bool holding = false;
-int heldValue = BLANK;
+
+void releaseHold() {
+  if (holding) {
+    holding = false;
+    txReads = max(1, txCount - txIdle);
+  }
+}
 
 void watchHold(const BusFrame &f) {
   if (!holding) {
@@ -145,8 +151,7 @@ void watchHold(const BusFrame &f) {
     v = temp ? tempIn(f.data + 1) : timerIn(f.data + 1);
   }
   if (!txKey || hold.done(v, millis())) {
-    txReads = max(1, txCount - txIdle);
-    holding = false;
+    releaseHold();
   }
 }
 
@@ -200,14 +205,14 @@ bool pressing() {
   return pressBusy;
 }
 
-// Presses a button by answering key reads as a second panel in the empty slot. The real panel keeps working,
-// and its replies are never touched. SET and F/C are never pressed. Returns false if it won't.
 bool isArrow(int key) {
   return key == KEY_TIME_UP || key == KEY_TIME_DOWN || key == KEY_TEMP_UP || key == KEY_TEMP_DOWN;
 }
 
 const int MAX_READS = 600;  // ~12 s
 
+// Presses a button by answering key reads as a second panel in the empty slot. The real panel keeps working,
+// and its replies are never touched. SET and F/C are never pressed. Returns false if it won't.
 // quick: for presses in a row
 bool pressButton(int key, int reads, bool quick = false) {
   bool allowed = key == KEY_EXTERIOR || key == KEY_INTERIOR || key == KEY_ON_OFF || isArrow(key);
@@ -246,13 +251,6 @@ bool holdButton(int key, int from, int to, int stopShort) {
   hold.start(from, to, stopShort, millis());
   holding = true;
   return true;
-}
-
-void releaseHold() {
-  if (holding) {
-    holding = false;
-    txReads = max(1, txCount - txIdle);
-  }
 }
 
 // Call every loop(). Drops a press that isn't picked up (bus gone quiet), so it can't go out later

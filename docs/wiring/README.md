@@ -1,7 +1,9 @@
 # Wiring: ESP32-S3 on the spare panel cable
 
-The ESP32 listens to the panel bus through the SparkFun level converter and gets its power from the ceiling
-box's 5 V (spare cable, pin 2). This is a **listen-only test build**. The display is wired and works; the bus side isn't connected yet.
+The ESP32 connects to the panel bus through the SparkFun level converter and gets its power from the ceiling
+box's 5 V (spare cable, pin 2). **This is a breadboard test build, and it works on the real sauna.**
+
+As built, the two strobes (STB a and STB b) are swapped compared with the drawings. The firmware works either way round.
 
 ![Schematic](schematic.png)
 
@@ -16,17 +18,17 @@ python3 draw.py && for f in schematic breadboard; do rsvg-convert -z 2 $f.svg -o
 
 ## Parts
 
-| Part | Have it? | Notes |
-| --- | --- | --- |
-| ESP32-S3 N8R8 dev board | yes | **solder its header pins**; pushed-through pins don't make contact |
-| SparkFun BOB-12009 level converter | yes | needs its header pins soldered on |
-| Full-size breadboard (63 rows) + jumpers | yes? | |
-| 6-pin male header for the gray plug | to get | Looks like **JST XH**. Measure pin 1 to pin 6, center to center: 12.5 mm = XH, 10 mm = PH. For XH, a strip of ordinary 0.1" header pins is close enough for a test; for permanent use, get a keyed XH header |
-| SSD1306 display, 4-pin I2C | yes | shows status |
-| R1–R4, 330 Ω | to get | limit the current if a pin is ever set to output by mistake |
-| F1, 0.5 A resettable fuse (PTC) | to get | protects the ceiling box if something shorts on the breadboard |
-| C1, 470 µF electrolytic, 10 V or more | to get | covers short Wi-Fi current bursts |
-| 22 Ω resistor, 2 W or more | to get | only for the 5 V load test |
+| Part | Notes |
+| --- | --- |
+| ESP32-S3 N8R8 dev board | **solder its header pins**; pushed-through pins don't make contact |
+| SparkFun BOB-12009 level converter | needs its header pins soldered on |
+| Full-size breadboard (63 rows) + jumpers | |
+| 6-pin male header for the gray plug | Looks like **JST XH**. Measure pin 1 to pin 6, center to center: 12.5 mm = XH, 10 mm = PH. For XH, a strip of ordinary 0.1" header pins is close enough for a test; for permanent use, get a keyed XH header |
+| SSD1306 display, 4-pin I2C, 128x64 | mirrors the sauna's panel; optional |
+| R1–R4, 330 Ω | limit the current if two chips ever drive a line at once |
+| F1, 0.5 A resettable fuse (PTC) | protects the ceiling box if something shorts on the breadboard |
+| C1, 470 µF electrolytic, 10 V or more | covers short Wi-Fi current bursts |
+| 22 Ω resistor, 2 W or more | only for the 5 V load test |
 
 ## Before connecting: three meter checks
 
@@ -116,6 +118,7 @@ supplies. Together, the Mac and the ceiling box can push current into each other
 | --- | --- | --- | --- |
 | Flashing or serial log | in | **out** | 5 V from the sauna still feeds the converter's HV side, which it needs |
 | Standalone | out | in | powered by the ceiling box |
+| USB charger | in | **out** | if the ceiling box's 5 V can't carry the ESP32 |
 
 ## First power-up
 
@@ -128,10 +131,10 @@ supplies. Together, the Mac and the ceiling box can push current into each other
 
 ## Limits
 
-- **Listen only.** Firmware keeps GPIO 4–7 as `INPUT` with no internal pull-ups or pull-downs
-  ([safety.md](../safety.md) rule 4). The same DIO wire could later send key replies, after the bench test. The firmware reads STB b, CLK and DIO; STB a isn't used yet.
+- **DIO is the only wire the ESP32 ever drives,** and only while it's pressing a button, as open drain: it can pull the line low
+  but never push it high. The other three are always inputs.
 - **Heat.** This ESP32 module is rated to 65°C (149°F), and the sauna reaches 70°C (158°F). Keep it on the
   roof or outside, not in the cabin or in the cavity behind the panel.
-- **The converter isn't isolated.** That's fine when the ESP32 runs from the sauna's 5 V. With USB plugged in,
+- **The converter isn't isolated.** That's fine when the ESP32 runs from the sauna's 5 V or a phone charger. With USB plugged in,
   the Mac shares the sauna's ground, hence check 2.
 - A breadboard is for testing. Move to soldered perfboard and a closed box for anything permanent.

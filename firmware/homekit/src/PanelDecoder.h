@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <string.h>
 
-// Turns STB b frames (docs/protocol.md) into what the panel shows and what that says about the
+// Turns bus frames (docs/protocol.md) into what the panel shows and what that says about the
 // sauna. No Arduino code in here, so test/replay.cpp can run real captures through it.
 
 const int BLANK = -1;
@@ -16,7 +16,6 @@ const uint8_t LED_PROGRAM = 0x08;
 const uint8_t LED_HEATING = 0x04;
 
 // Key reply, as byte (1-5) * 8 + bit
-// The lights are the other way round from the first key map: seen on the real sauna 12/22/26
 const int KEY_EXTERIOR = 2 * 8 + 3;
 const int KEY_INTERIOR = 3 * 8 + 0;
 const int KEY_ON_OFF = 4 * 8 + 0;
@@ -107,7 +106,7 @@ struct PanelDecoder {
   Settled timer;               // minutes
   bool sessionOn = false;
   bool exteriorLight = false;  // the lights aren't on the display: counted from button presses,
-  bool interiorLight = false;  // assuming they start off
+  bool interiorLight = false;  // from what LightMemory.h restored
   int interiorSteps = 0;
 
   uint32_t settingUntil = 0;   // the temperature digits may be the target until then

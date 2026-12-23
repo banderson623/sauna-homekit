@@ -1,6 +1,7 @@
 // Runs SaunaControl against a pretend control box: ON/OFF steps, HEATING lights late, the timer blinks and wraps.
 // Run test/run.sh.
 #include "SaunaControl.h"
+
 uint32_t NOW=1000; Ser Serial; PanelDecoder P;
 // pretend control box
 bool on = false, lit = false, hot = false, gone = false, dead = false, asleep = false;

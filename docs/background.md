@@ -1,5 +1,8 @@
 # Background
 
+The early research, from before we'd opened anything up. What we found since is in [protocol.md](protocol.md) and
+[control-panel.md](control-panel.md).
+
 Summary of the research conversation in [reference/homekit-sauna-control-chatgpt.txt](reference/homekit-sauna-control-chatgpt.txt)
 (text extracted from the original ChatGPT share; the PDF with images isn't kept in the repo).
 
@@ -27,18 +30,14 @@ What we know:
 - The keypad and the heating controller are separate boxes joined by a dedicated control harness (CTRL).
 - The controller keeps temperature and session settings in memory and handles the thermostat and session length.
 
-What we don't know yet:
-- CTRL connector pinout
-- Signal voltages
-- Communication protocol
-- Whether the controller accepts external remote-start commands
+The CTRL pinout, voltages and protocol were unknown at this point. All are answered in [protocol.md](protocol.md).
 
 ## Integration options
 
-1. **Parallel control (preferred).** The ESP32 talks to the controller next to the keypad, as a second controller.
+1. **Parallel control (what we built).** The ESP32 talks to the controller next to the keypad, as a second controller.
    The keypad keeps working without Wi-Fi.
 2. **Inline proxy.** ESP32 sits between keypad and controller. Gives more control but makes the ESP32
-   a single point of failure, so it needs a hardware bypass. Only use it read-only at first.
+   a single point of failure, so it needs a hardware bypass. Not needed.
 
 ## Sync rules
 
@@ -48,22 +47,10 @@ The original controller is the source of truth.
 | --- | --- |
 | Turn on from HomeKit | Controller accepts or rejects the start |
 | Turn off locally | HomeKit updates to off |
-| Change temperature locally | HomeKit shows the new setting |
 | Session timer runs out | HomeKit updates to off |
 | Wi-Fi drops | Local controls keep working |
 | ESP32 loses power | Local controls keep working |
 
-## Two firmware projects
+## Still open
 
-- **sauna-discovery**: passive capture and analysis of CTRL traffic. Recommendation: start with the USB
-  logic analyzer + PulseView before writing custom capture firmware (ESP32 RMT can do it later).
-- **sauna-homekit**: the accessory. Can be paired and tested on the desk with simulated data before
-  the protocol is known. Lives in [../firmware/homekit](../firmware/homekit).
-
-## Open questions / next photos to take
-
-- [x] Back of the control panel PCB: chip is a **TM1628**, see [control-panel.md](control-panel.md)
-- [ ] CTRL pinout (continuity to TM1628 pins) and connector pitch
 - [ ] Control box label on the roof (part number, hardware revision)
-- [ ] What's the loose gray 6-wire ribbon next to the panel?
-- [ ] Email Royal Saunas for the pinout and protocol (less important now)

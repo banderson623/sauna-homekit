@@ -1,5 +1,9 @@
 # Validating the spare cable as a second panel port
 
+> **Answer: yes (12/22/26).** The spare is a full second panel port, and the controller acts on button presses from it. Q1–Q5 are
+> all yes, proven by the captures and then by pressing the real sauna's lights and heat from it. We went from test 4 straight to
+> test 6 on the sauna, without the bench step. The rest of this page is the plan as it was, kept for anyone with a similar sauna.
+
 **Second-panel emulation** (see [control-panel.md](control-panel.md#key-emulation-on-the-bus)): the ESP32 acts as a
 second TM1628 on the spare gray cable and answers the roof controller's key reads there, never touching
 the real panel's traffic. It only works if all of these are true:
@@ -20,12 +24,6 @@ the real panel's traffic. It only works if all of these are true:
          ├─────────┼──── shared? ─────────── spare gray cable
          │         │      STB2? ───────────┘  (ESP32 pretends to be a TM1628 here)
 ```
-
-## Status (12/19/26)
-
-From the [second capture](../discovery/captures/2026-12-19_spare-connector-2.md): Q1 **yes**, Q3 **yes** (two STBs),
-Q4 **yes**, Q5 **key reads happen** on both STBs. Whether the controller acts on presses from the empty
-position is still to prove (test 5 or test 6).
 
 ## A free clue: the sauna works today with the spare unplugged
 
@@ -132,21 +130,6 @@ path (isolator or 74LVC buffer). The bypass switch the inline proxy needs isn't 
 
 Email Royal Saunas (Manager@royalsaunas.com.cn): does the HY-series controller support a second or outside
 control panel, and on which connector? A yes plus a pinout would shortcut tests 2–5.
-
-## Shopping / prep list
-
-| Item | For test | Have it? |
-| --- | --- | --- |
-| Multimeter with continuity beep | 2, 3 | ? |
-| Calipers or a fine ruler (connector pitch) | 2, 4 | ? |
-| 6-pin male header matching the gray connector (JST XH 2.5 mm or PH 2.0 mm) + perfboard | 2, 4, 6 | order after measuring pitch |
-| Dupont jumpers / thin probe pins | 2, 3 | ? |
-| IC test hooks for SOP (1.27 mm) or back-probe pins | 2, 4 | ? |
-| Kingst LA1010 + KingstVIS | 4 | yes (ordered 12/17/26) |
-| TM1628 capture decoder (Python) | 4 | to write |
-| TM1638 LED&KEY board | 6 (bench) | to order |
-| Second ESP32-S3 (fake controller) | 6 (bench) | ordering |
-| N-MOSFET (e.g. 2N7000/BSS138) or open-drain buffer + receive buffer/isolator | 6 | later |
 
 ## Decision
 

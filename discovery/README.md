@@ -1,16 +1,20 @@
 # Protocol discovery
 
-Goal: figure out what the keypad and the roof control box say to each other over CTRL.
+How we worked out what the panel and the roof control box say to each other. The result is in
+[../docs/protocol.md](../docs/protocol.md).
 
-Plan:
-1. Measure CTRL voltages and ground with a meter (see [../docs/safety.md](../docs/safety.md)).
-2. Capture with the Kingst LA1010 + KingstVIS through a suitable isolated or level-shifted tap.
-3. Run the experiments in [../docs/protocol.md](../docs/protocol.md), one change per capture.
-4. Decode with scripts in `analysis/` and write findings back into `protocol.md`.
-5. Later, port capture to the ESP32 (RMT peripheral) with a small web dashboard.
+- `captures/`: raw Kingst LA1010 recordings (KingstVIS `.kvdat`), each with a note on what was pressed and what it showed.
+  Captures 4–7 are also the firmware's decoder test.
+- `analysis/`: Python scripts. No packages needed.
 
-- `captures/`: raw files named `YYYY-MM-DD_<experiment>.kvdat` plus a `.csv` export, with a line in
-  [../docs/log.md](../docs/log.md) for each.
-- `analysis/`: Python scripts.
-  - `kvdat.py`: reads KingstVIS `.kvdat` files directly (no CSV export needed), prints a per-channel
-    summary or an ASCII waveform: `python3 discovery/analysis/kvdat.py FILE [START_US END_US]`.
+| Script | What it does |
+| --- | --- |
+| `kvdat.py FILE [START_US END_US]` | Reads `.kvdat` files. Prints a summary per channel, or an ASCII waveform |
+| `tm1628.py FILE STB_A STB_B CLK DIO [MAX]` | Decodes every frame on both strobes |
+| `frames.py FILE STB CLK DIO` | Dumps one strobe's frames for the [firmware's decoder test](../firmware/homekit/test/run.sh) |
+
+Captures 4–7 use channels 12 (STB a), 13 (STB b), 14 (CLK) and 15 (DIO):
+
+```bash
+python3 discovery/analysis/tm1628.py discovery/captures/2026-12-21_capture-4.kvdat 12 13 14 15 20
+```

@@ -27,12 +27,12 @@ struct SaunaModel {
   int heatWant = -1;         // asked for from the Home app
   bool wakeWant = false;     // turn the sauna on without heat
   int timerGoal = -1;
-  bool targetWant = false;  // set the panel's target to TARGET_F
+  bool targetWant = false;   // set the panel's target to TARGET_F
 
   void start();
   void stop();
   void topUpTimer();  // call each time timerMin changes
-  void simulate();  // call every loop()
+  void simulate();    // call every loop()
   void follow(const PanelDecoder &panel);  // call every loop()
 };
 

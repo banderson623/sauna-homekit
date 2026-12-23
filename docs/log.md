@@ -2,6 +2,14 @@
 
 Newest first. Note what was tried, what was seen, and links to captures or photos.
 
+## 12/23/26
+
+- **Running on the sauna's own 5 V** (J1 in, USB out). The display comes up, but the board wasn't on Wi-Fi when checked from the
+  Mac shortly after. Cause not known yet; a weak 5 V supply is one possibility. The 5 V that never reached the ESP32 on the first
+  try gets there now that its header pins are soldered. Still to check: the 5 V rail under load (4.75 V or more),
+  the target settling on 157°F, and a full 2-hour session.
+- Repo cleanup: docs brought up to date with what's built, leftover code removed. No change in what the firmware does.
+
 ## 12/22/26
 
 - **Fully off looks different on the bus:** the frames keep coming, but display RAM is all `00`, POWER LED included. So the
@@ -10,21 +18,21 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - Light states are saved in the ESP32's flash and restored after an update or crash. After losing power they're assumed off.
 - The control tests caught a start being held while there was no signal and sent when it came back. Fixed: it's dropped.
 - Interior light colors, in button order: **white, red, green, blue, orange, yellow, purple, color cycle**, then white again. The Home
-  app's color picker now steps to the closest one. Flashed, not tried yet. It always comes back on
+  app's color picker now steps to the closest one, and landed on the right color in every try in the log. It always comes back on
   in white after being off.
 - Removed the Timer and Sauna Ready tiles from HomeKit; neither was wanted. The timer is still topped up for 2-hour sessions.
   Both were last in the list, so no re-pair.
 - Starting heat from HomeKit now sets the target to **157°F**. Timer and target use held buttons for big changes and quick taps for
   small ones, instead of one press a second. Tested against pretend control boxes with different hold speeds; how the real one
   behaves (does holding speed it up, does the target wrap at 158) is still to see.
-  - On the real sauna: 45 to 90 min in 7.1 s, 90 to 56 in 9.0 s, 56 to 45 in 2.8 s, all landing on the right number. Brian saw the
-    target reach 157. The log never recorded it finishing: heat was turned off again first both times, which cancels it.
+  - On the real sauna: 45 to 90 min in 7.1 s, 90 to 56 in 9.0 s, 56 to 45 in 2.8 s, all landing on the right number. The owner saw
+    the target reach 157. The log never recorded it finishing: heat was turned off again first both times, which cancels it.
 - **Heat and timer control from HomeKit** through the empty panel slot. Logic tested against a pretend control box
   (`firmware/homekit/test/control`), which caught a bug where on-then-off left the heat running. **Heat on and off confirmed on the real sauna.**
-  Brian waived the arming step ([safety.md](safety.md) #5). No bench test of the electrical side beyond the live light presses.
+  The owner waived the arming step ([safety.md](safety.md) #5). No bench test of the electrical side beyond the live light presses.
 - **First control from HomeKit: the exterior light.** The ESP32 answers key reads in the empty panel slot, and the
-  controller acts on it. Every press in the log was answered in full, with none aborted. Only the two light buttons can be sent.
-  - This skipped the bench test in [safety.md](safety.md) #4: Brian chose to try it live, lights only, while standing at the
+  controller acts on it. Every press in the log was answered in full, with none aborted.
+  - This skipped the bench test in [safety.md](safety.md) #4: the owner chose to try it live, lights only, while standing at the
     panel. The bench test is still to do before anything beyond lights.
   - Fixed after the first try: taps within a second of the last were ignored, and one press wasn't counted.
 - **The ESP32 reads the real sauna.** 57°F and 89 min live, display mirroring, HomeKit following, listening through the
@@ -114,9 +122,6 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 - Back to 2-hour sessions: for a session started from HomeKit, the firmware sets the panel's timer back to 90
   when it reaches 60 (30 min in), never past 2 hours in all. On the real sauna that's Time ▲ presses, only
   while armed. Sessions started at the panel keep the factory 90-minute limit.
-
-## 12/21/26
-
 - **First capture with DIO, fully decoded** ([notes](../discovery/captures/2026-12-21_capture-4.md)). Wrote
   `discovery/analysis/tm1628.py`. Frames: `03`, `40`, `C0` + 14 bytes, `8A`, and `42` key reads. STB b is the
   real panel (key reply `00`×5). On STB a nobody answers (`FF`×5), which is the slot for second-panel emulation.

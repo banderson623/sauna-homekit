@@ -1,5 +1,5 @@
-// Sauna for Apple Home: temperature, heat, interior and exterior lights. Follows the real panel when
-// its bus is wired up (listen only), and simulates a sauna until then.
+// Sauna for Apple Home: temperature, heat, interior and exterior lights. Follows the real panel and
+// presses its buttons once the bus is heard, and simulates a sauna until then.
 #include "HomeSpan.h"
 #include "LightMemory.h"
 #include "SaunaBus.h"
@@ -19,7 +19,7 @@ void setup() {
   new Service::AccessoryInformation();
   new Characteristic::Identify();
   new Characteristic::Manufacturer("DIY");
-  new Characteristic::Model("sauna-homekit (simulated)");
+  new Characteristic::Model("sauna-homekit");
 
   new SaunaTemperature();
   new SaunaHeat();

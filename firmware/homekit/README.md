@@ -1,7 +1,7 @@
 # HomeKit firmware
 
 PlatformIO project for the ESP32-S3 (N8R8). It follows the sauna's panel bus
-and controls heat, timer and lights by pressing the panel's buttons electronically.
+and controls heat and lights by pressing the panel's buttons electronically.
 Until it hears the bus, HomeKit shows a **simulated** sauna, so everything can be tried on the desk.
 
 | | Bus never heard since boot | Following the panel | Signal lost |
@@ -24,11 +24,12 @@ target to set.
 
 **No timer tile.** A session runs until Heat is turned off or the panel's own timer reaches 00. The
 panel's timer only goes to 90 minutes, so for a session started from HomeKit the firmware sets it back
-to 90 when it gets to 60 (30 minutes in), which makes **2 hours** in all (`topUpTimer()` in
-`SaunaModel.cpp`). It never tops up past 2 hours, and it leaves sessions started at the panel alone. HomeKit has no timer service; we tried a `Valve` (filed
-under "Water" with a faucet icon) and a `Fan` whose speed was minutes, and neither felt right.
+to 90 when it gets to 60 (30 minutes in), which makes **2 hours** in all (`workSession()` in
+[`SaunaControl.h`](src/SaunaControl.h)). It never tops up past 2 hours, and it leaves sessions started at the panel alone. HomeKit has
+no timer service; we tried a `Valve` (filed under "Water" with a faucet icon) and a `Fan` whose speed was minutes, and
+neither felt right.
 
-**Simulation.** Once a second, while a session is on, the simulated heaters cycle to hold 158°F and the
+**Simulation.** Once a second, while a session is on, the simulated heaters cycle to hold 157°F and the
 temperature follows (time constant 5 min); otherwise it drifts back toward 70°F. The timer gets topped up once
 and ends the session after 2 hours. Heat always boots **off**, with no restart after power loss
 ([safety.md](../../docs/safety.md) #6).
@@ -52,12 +53,11 @@ Reading blocks core 1 for up to 3 ms per frame, which is why the display runs on
 
 Where it can be wrong:
 
-- Lights are assumed off when the signal first appears. If one was already on, it reads backward until the next restart with it off.
+- Lights are counted, never seen. If one gets out of step, its tile reads backward (see [below](#controlling-the-sauna)).
+- While the sauna is fully off the panel shows no temperature, so HomeKit keeps the last one.
 - A long press on the interior light button counts as off after 1 second, which is a guess.
 - If the ESP32 starts mid-session while HEATING happens to be out, Heat reads off until the heaters cycle back on.
 - 100°F and up: the hundreds digit has never been seen. Anything lit there is taken as a 1.
-
-`test/run.sh` replays the real captures through the decoder on the computer and compares with `test/expected.txt`.
 
 ## Controlling the sauna
 
@@ -70,7 +70,7 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 | Heat or a light on, while the sauna is fully off | One ON/OFF press to wake it, sent only while the panel is completely dark. No heat unless Heat was asked for |
 | Heat on | One ON/OFF press, then waits for HEATING to light. No second try. Then sets the target to **157°F** (`TARGET_F`) |
 | Heat off | One ON/OFF press. Presses again if HEATING is still lit |
-| (no tile) Timer top-up | Holds Time ▲ or ▼ for a change of 12 minutes or more and lets go early ([`ButtonHold.h`](src/ButtonHold.h)), then taps, then checks the display and corrects |
+| Timer top-up (automatic) | Holds Time ▲ or ▼ for a change of 12 minutes or more and lets go early ([`ButtonHold.h`](src/ButtonHold.h)), then taps, then checks the display and corrects |
 | Lights | One press; the interior light goes off with a 1.5 s hold |
 | Interior Light color | Short presses until it reaches the closest color the light has, passing the ones between: white, red, green, blue, orange, yellow, purple, then a color cycle that can't be picked from HomeKit |
 
@@ -87,7 +87,15 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 - **Light tiles show that a press was sent, not that the light changed**, because lights aren't on the display.
   They're saved in flash for updates and crashes ([`LightMemory.h`](src/LightMemory.h)), and assumed off after a power loss. Holding the interior button at the panel until it's off gets on/off back in step.
 
-`test/run.sh` also runs this logic against a pretend control box.
+## Test
+
+```bash
+firmware/homekit/test/run.sh
+```
+
+Runs on the computer, no board needed. It replays the real captures through the decoder and compares with
+`test/expected.txt`, then runs the heat, timer and target logic against a pretend control box
+([`control.cpp`](test/control/control.cpp)). Run it before flashing.
 
 ## Status screen
 
@@ -111,7 +119,6 @@ Drawn with [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) and
 
 **Take jumper J1 out before plugging in USB** ([power rule](../../docs/wiring/README.md#power-rule)).
 
-
 ```bash
 brew install platformio
 cd firmware/homekit
@@ -134,7 +141,7 @@ pio device monitor -p /dev/cu.usbmodem5C940979911
    and joins the network. The password is stored on the board, never in git.
 2. In the Home app: **+ → Add Accessory → More options…**, pick **Sauna**, accept "Uncertified
    Accessory" and enter HomeSpan's default setup code **466-37-726**.
-3. Choose the room (**Garage**). The device can't choose its own room; the Home app always asks.
+3. Choose the room. The device can't choose its own; the Home app always asks.
 4. The services arrive grouped as one tile. Long-press → settings → **Show as Separate Tiles**
    to give each one its own tile.
 
@@ -148,6 +155,5 @@ deletes the board's pairings and makes a new accessory ID (Wi-Fi is kept). `U` a
 pairings, but the Home app still recognizes the old ID and won't offer it under Add Accessory.
 (`A` starts HomeSpan's setup access point; it doesn't reset anything.)
 
-Change the setup code with the `S` CLI command before this goes on the real sauna, and keep it out of
-git. Type `?` in the monitor for the rest of HomeSpan's commands, or `E` to erase all settings and
+**Change the setup code** with the `S` CLI command, because the default one is public, and keep yours out of git. Type `?` in the monitor for the rest of HomeSpan's commands, or `E` to erase all settings and
 start over. See the [HomeSpan docs](https://github.com/HomeSpan/HomeSpan/tree/master/docs).

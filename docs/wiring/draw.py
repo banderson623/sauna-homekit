@@ -333,7 +333,7 @@ def pin_box(x, y, w, h, title, sub, fill):
 
 def schematic():
     text(40, 42, "Schematic", 26, anchor="start", weight="bold")
-    text(40, 68, "ESP32-S3 as a listener on the spare panel port, powered from the ceiling box", 15, "#555", "start")
+    text(40, 68, "ESP32-S3 as a second panel on the spare port, powered from the ceiling box", 15, "#555", "start")
     y5, ygnd = 130, 660
     ys = {"3V3": 270, "STB_A": 350, "STB_B": 410, "CLK": 470, "DIO": 530}
     pin_box(50, 215, 130, 395, "Spare cable", "6-pin, ceiling box", "#efeef6")
