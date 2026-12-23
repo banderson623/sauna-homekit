@@ -2,9 +2,10 @@
 #include <Adafruit_SSD1306.h>
 #include <WiFi.h>
 #include <Wire.h>
+#include "PanelDecoder.h"
 #include "SaunaModel.h"
 
-// Status screen: SSD1306 on I2C, mounted upside down (docs/wiring/README.md).
+// Shows what the sauna's own panel shows. SSD1306 on I2C, mounted upside down (docs/wiring/README.md).
 // Optional: with no display attached this does nothing, and one plugged in later is picked up.
 const int SCREEN_SDA = 18;
 const int SCREEN_SCL = 17;
@@ -29,35 +30,89 @@ void setupScreen() {
   Wire.setTimeOut(10);  // ms, so a stuck bus can't hold up HomeSpan
 }
 
-// Call every loop(). Checks once a second and only redraws when something changed.
-void updateScreen() {
-  static uint32_t last = 0;
-  static int address = 0;
-  static String shown;
-  if (millis() - last < 1000) {
+// The segments of each digit, bit 0 = a (top), then clockwise b-f, bit 6 = g (middle)
+const uint8_t SEGMENTS[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+
+// A 17x31 seven-segment digit. BLANK draws nothing; a byte we can't read draws a small "?"
+void drawDigit(int x, int y, int digit) {
+  if (digit == UNKNOWN) {
+    screen.setCursor(x + 6, y + 12);
+    screen.print("?");
+  }
+  if (digit < 0) {
     return;
   }
-  last = millis();
-
-  int found = findScreen();
-  if (found != address) {
-    address = found;
-    shown = "";
-    Serial.printf(found ? "Screen: found at 0x%02X\n" : "Screen: disconnected\n", found);
-    if (found) {
-      screen.begin(SSD1306_SWITCHCAPVCC, found, true, false);
-      screen.setRotation(2);
-      screen.setTextColor(SSD1306_WHITE);
+  const int bars[7][4] = {{2, 0, 13, 3}, {14, 2, 3, 12}, {14, 17, 3, 12}, {2, 28, 13, 3}, {0, 17, 3, 12}, {0, 2, 3, 12}, {2, 14, 13, 3}};
+  for (int i = 0; i < 7; i++) {
+    if (SEGMENTS[digit] & (1 << i)) {
+      screen.fillRect(x + bars[i][0], y + bars[i][1], bars[i][2], bars[i][3], SSD1306_WHITE);
     }
   }
-  if (!found) {
+}
+
+// Text that's highlighted when on, like the panel's lit indicators
+void drawLabel(int x, int y, const char *text, bool on) {
+  if (on) {
+    screen.fillRect(x - 1, y, strlen(text) * 6 + 1, 9, SSD1306_WHITE);
+  }
+  screen.setTextColor(on ? SSD1306_BLACK : SSD1306_WHITE);
+  screen.setCursor(x, y + 1);
+  screen.print(text);
+  screen.setTextColor(SSD1306_WHITE);
+}
+
+void drawPanel(const PanelDecoder &panel) {
+  drawLabel(1, 0, "POWER", panel.led(LED_POWER));
+  drawLabel(38, 0, "HEATING", panel.led(LED_HEATING));
+  drawLabel(86, 0, "PROGRAM", panel.led(LED_PROGRAM));
+  for (int i = 0; i < 3; i++) {
+    drawDigit(i * 20, 14, panel.tempAt(i));
+  }
+  if (panel.led(LED_F | LED_C)) {
+    screen.drawCircle(63, 16, 2, SSD1306_WHITE);
+    screen.setTextSize(2);
+    screen.setCursor(68, 14);
+    screen.print(panel.led(LED_F) ? "F" : "C");
+    screen.setTextSize(1);
+  }
+  drawDigit(90, 14, panel.timerAt(0));
+  drawDigit(110, 14, panel.timerAt(1));
+  // Not on the real panel: the lights, counted from button presses
+  drawLabel(62, 55, "LIGHT", panel.exteriorLight);
+  drawLabel(98, 55, "COLOR", panel.interiorLight);
+}
+
+// Call every loop(). Looks for the display once a second and only redraws when something changed.
+void updateScreen(const PanelDecoder &panel) {
+  static uint32_t lastLook = -1000;
+  static uint32_t lastDraw = 0;
+  static int address = 0;
+  static String shown;
+
+  if (millis() - lastLook >= 1000) {
+    lastLook = millis();
+    int found = findScreen();
+    if (found != address) {
+      address = found;
+      shown = "";
+      Serial.printf(found ? "Screen: found at 0x%02X\n" : "Screen: disconnected\n", found);
+      if (found) {
+        screen.begin(SSD1306_SWITCHCAPVCC, found, true, false);
+        screen.setRotation(2);
+        screen.setTextColor(SSD1306_WHITE);
+      }
+    }
+  }
+  if (!address || millis() - lastDraw < 50) {
     return;
   }
+  lastDraw = millis();
 
-  int tempF = round(sauna.currentC * 1.8 + 32);
-  const char *state = !sauna.sessionOn ? "Off" : sauna.heatersOn ? "Heating" : "Idle";
-  const char *wifi = WiFi.status() == WL_CONNECTED ? "WiFi OK" : "No WiFi";
-  String now = String(tempF) + state + sauna.timerMin + wifi;
+  bool wifi = WiFi.status() == WL_CONNECTED;
+  String now = String(wifi) + panel.seen + sauna.live + panel.exteriorLight + panel.interiorLight;
+  for (int i = 0; i < 14; i++) {
+    now += String(panel.ram[i]) + ",";
+  }
   if (now == shown) {
     return;
   }
@@ -65,26 +120,20 @@ void updateScreen() {
 
   screen.clearDisplay();
   screen.setTextSize(1);
-  screen.setCursor(0, 0);
-  screen.print(SIMULATED ? "SIMULATED" : "Sauna");
-  screen.setCursor(86, 0);
-  screen.print(wifi);
-
-  screen.setTextSize(4);
-  screen.setCursor(0, 13);
-  screen.print(tempF);
-  int x = screen.getCursorX();
-  screen.drawCircle(x + 3, 16, 3, SSD1306_WHITE);
-  screen.setTextSize(2);
-  screen.setCursor(x + 10, 13);
-  screen.print("F");
-
-  screen.setCursor(0, 48);
-  screen.print(state);
-  if (sauna.sessionOn) {
-    screen.setCursor(sauna.timerMin < 10 ? 104 : 92, 48);
-    screen.print(sauna.timerMin);
-    screen.print("m");
+  if (panel.seen) {
+    drawPanel(panel);
+  } else {
+    // No made-up numbers here
+    screen.setTextSize(2);
+    screen.setCursor(0, 8);
+    screen.print("No panel\nsignal");
+    screen.setTextSize(1);
+    if (!sauna.live) {
+      screen.setCursor(62, 56);
+      screen.print(" SIMULATED");
+    }
   }
+  screen.setCursor(0, 56);
+  screen.print(wifi ? "WiFi OK" : "No WiFi");
   screen.display();
 }

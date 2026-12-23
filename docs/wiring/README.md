@@ -1,7 +1,7 @@
 # Wiring: ESP32-S3 on the spare panel cable
 
 The ESP32 listens to the panel bus through the SparkFun level converter and gets its power from the ceiling
-box's 5 V (spare cable, pin 2). This is a **listen-only test build**. Nothing has been built or powered yet.
+box's 5 V (spare cable, pin 2). This is a **listen-only test build**. The display is wired and works; the bus side isn't connected yet.
 
 ![Schematic](schematic.png)
 
@@ -128,7 +128,7 @@ supplies. Together, the Mac and the ceiling box can push current into each other
 ## Limits
 
 - **Listen only.** Firmware keeps GPIO 4–7 as `INPUT` with no internal pull-ups or pull-downs
-  ([safety.md](../safety.md) rule 4). The same DIO wire could later send key replies, after the bench test. The current firmware doesn't use these pins at all yet.
+  ([safety.md](../safety.md) rule 4). The same DIO wire could later send key replies, after the bench test. The firmware reads STB b, CLK and DIO; STB a isn't used yet.
 - **Heat.** This ESP32 module is rated to 65°C (149°F), and the sauna reaches 70°C (158°F). Keep it on the
   roof or outside, not in the cabin or in the cavity behind the panel.
 - **The converter isn't isolated.** That's fine when the ESP32 runs from the sauna's 5 V. With USB plugged in,

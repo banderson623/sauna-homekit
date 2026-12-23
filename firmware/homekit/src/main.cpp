@@ -1,6 +1,7 @@
-// Simulated sauna for Apple Home: temperature, heat, interior and exterior lights.
-// Nothing here touches the sauna bus yet. See SaunaModel for where real readings will go.
+// Sauna for Apple Home: temperature, heat, interior and exterior lights. Follows the real panel when
+// its bus is wired up (listen only), and simulates a sauna until then.
 #include "HomeSpan.h"
+#include "SaunaBus.h"
 #include "SaunaModel.h"
 #include "SaunaScreen.h"
 #include "SaunaServices.h"
@@ -8,6 +9,7 @@
 void setup() {
   Serial.begin(115200);
   setupScreen();
+  setupBus();
   homeSpan.begin(Category::Sensors, "Sauna");
 
   new SpanAccessory();
@@ -24,7 +26,9 @@ void setup() {
 }
 
 void loop() {
+  PanelDecoder panel = readBus();
+  sauna.follow(panel);
   sauna.simulate();
-  updateScreen();
+  updateScreen(panel);
   homeSpan.poll();
 }

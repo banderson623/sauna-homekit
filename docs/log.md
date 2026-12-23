@@ -4,6 +4,13 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- **Listen-only panel firmware.** The ESP32 reads STB b with its SPI slave hardware, the display mirrors the panel, and
+  HomeKit follows the real sauna once the bus is heard ([firmware README](../firmware/homekit/README.md#listening-to-the-panel)).
+  Tested by replaying captures 4–7 on the computer, and capture 7 on the ESP32 itself (played on spare pins at bus speed):
+  same result on both. **Not tried on the sauna yet.**
+- The SPI driver left the output side of STB b and DIO connected to the SPI hardware. The firmware now cuts it, so
+  GPIO 4–7 can't drive the bus.
+- Every timer digit can be decoded without knowing the last segments ([protocol.md](protocol.md#packet-structure)).
 - Status screen firmware for the SSD1306: temperature, Off/Heating/Idle, timer minutes, Wi-Fi, and a "SIMULATED"
   label. Flashed: boots, stays paired, joins Wi-Fi. The display wasn't
   detected at first (3.3 V was fine, neither data line was pulled high), then answered at **0x3C** on SDA 18 / SCL 17

@@ -1,0 +1,216 @@
+#pragma once
+#include <stdint.h>
+#include <string.h>
+
+// Turns STB b frames (docs/protocol.md) into what the panel shows and what that says about the
+// sauna. No Arduino code in here, so test/replay.cpp can run real captures through it.
+
+const int BLANK = -1;
+const int UNKNOWN = -2;
+
+// Display RAM 0
+const uint8_t LED_F = 0x40;
+const uint8_t LED_C = 0x20;
+const uint8_t LED_POWER = 0x10;
+const uint8_t LED_PROGRAM = 0x08;
+const uint8_t LED_HEATING = 0x04;
+
+// Key reply, as byte (1-5) * 8 + bit
+const int KEY_LIGHT_C = 2 * 8 + 3;
+const int KEY_LIGHT = 3 * 8 + 0;
+const int KEY_ON_OFF = 4 * 8 + 0;
+
+const uint32_t SETTLE_MS = 1500;      // the panel blinks ~0.5 s on and off while a value is being set
+const uint32_t LONG_PRESS_MS = 1000;  // Light C held this long means off. A guess, to confirm
+
+inline int tempDigit(uint8_t b) {
+  switch (b) {
+    case 0x00: return BLANK;
+    case 0x7E: return 0;
+    case 0x12: return 1;
+    case 0x5D: return 2;
+    case 0x57: return 3;
+    case 0x33: return 4;
+    case 0x67: return 5;
+    case 0x6F: return 6;
+    case 0x52: return 7;
+    case 0x7F: return 8;
+    case 0x77: return 9;
+  }
+  return UNKNOWN;
+}
+
+// Two pairs of timer segments (a/c and d/f) aren't told apart yet, so some digits have several
+// possible bytes. None of them clash.
+inline int timerDigit(uint8_t b) {
+  switch (b) {
+    case 0x00: return BLANK;
+    case 0x3F: return 0;
+    case 0x0C: case 0x18: return 1;
+    case 0x4F: case 0x5B: case 0x6E: case 0x7A: return 2;
+    case 0x5D: case 0x7C: return 3;
+    case 0x4D: case 0x59: case 0x6C: case 0x78: return 4;
+    case 0x75: return 5;
+    case 0x77: return 6;
+    case 0x1C: return 7;
+    case 0x7F: return 8;
+    case 0x7D: return 9;
+  }
+  return UNKNOWN;
+}
+
+// A number that only counts once it has stopped changing (and blinking)
+struct Settled {
+  int candidate = BLANK;
+  uint32_t since = 0;
+  int value = BLANK;
+
+  void see(int v, uint32_t ms) {
+    if (v != candidate) {
+      candidate = v;
+      since = ms;
+    }
+    if (v >= 0 && ms - since >= SETTLE_MS) {
+      value = v;
+    }
+  }
+};
+
+struct PanelDecoder {
+  // What the panel shows right now, blinking included
+  uint8_t ram[14] = {};
+  bool seen = false;
+  uint32_t lastMs = 0;
+
+  // What that means
+  Settled temp;                // whole degrees * 2, +1 if °F
+  Settled timer;               // minutes
+  bool sessionOn = false;
+  bool exteriorLight = false;  // the lights aren't on the display: counted from button presses,
+  bool interiorLight = false;  // assuming they start off
+  int interiorSteps = 0;
+
+  uint8_t lastRam[14] = {};
+  int lastKey = 0;
+  int key = 0;
+  uint32_t keyMs = 0;
+
+  bool led(uint8_t mask) const {
+    return ram[0] & mask;
+  }
+
+  // Hundreds, tens, ones. The hundreds digit's wiring is unknown, but it can only be a 1.
+  int tempAt(int i) const {
+    if (i == 0) {
+      return ram[2] ? 1 : BLANK;
+    }
+    return tempDigit(ram[2 + i * 2]);
+  }
+
+  int timerAt(int i) const {
+    return timerDigit(ram[8 + i * 2]);
+  }
+
+  float currentC() const {
+    int degrees = temp.value / 2;
+    return temp.value % 2 ? (degrees - 32) / 1.8 : degrees;
+  }
+
+  // The signal is gone (sauna unplugged, loose cable): nothing we knew still holds
+  void lost() {
+    *this = PanelDecoder();
+  }
+
+  void frame(const uint8_t *data, int bits, uint32_t ms) {
+    if (bits == 120 && data[0] == 0xC0) {
+      display(data + 1, ms);
+    } else if (bits == 48 && data[0] == 0x42) {
+      keys(data + 1, ms);
+    }
+  }
+
+  void display(const uint8_t *data, uint32_t ms) {
+    // Believe it once it comes twice in a row. It's resent every ~103 ms anyway
+    bool same = memcmp(data, lastRam, 14) == 0;
+    memcpy(lastRam, data, 14);
+    if (!same) {
+      return;
+    }
+    // Only a rising edge starts a session: HEATING stays lit for a moment after ON/OFF turns it
+    // off, and goes out mid-session whenever the sauna sits at its target
+    if ((data[0] & LED_HEATING) && !led(LED_HEATING)) {
+      sessionOn = true;
+    }
+    memcpy(ram, data, 14);
+    seen = true;
+    lastMs = ms;
+
+    // In SET mode the digits are the delayed start's hours and minutes
+    bool program = led(LED_PROGRAM);
+    int tens = tempAt(1);
+    int ones = tempAt(2);
+    int t = BLANK;
+    if (!program && ones >= 0 && tens != UNKNOWN) {
+      t = (tempAt(0) == 1 ? 100 : 0) + (tens > 0 ? tens * 10 : 0) + ones;
+      t = t * 2 + (led(LED_F) ? 1 : 0);
+    }
+    temp.see(t, ms);
+
+    tens = timerAt(0);
+    ones = timerAt(1);
+    timer.see(!program && ones >= 0 && tens != UNKNOWN ? (tens > 0 ? tens * 10 : 0) + ones : BLANK, ms);
+    if (timer.value == 0) {
+      sessionOn = false;
+    }
+  }
+
+  void keys(const uint8_t *data, uint32_t ms) {
+    int k = 0;
+    for (int i = 0; i < 5; i++) {
+      for (int bit = 0; bit < 8; bit++) {
+        if (data[i] & (1 << bit)) {
+          if (k || (bit != 0 && bit != 3)) {
+            return;  // two keys, or a bit no button uses: noise
+          }
+          k = (i + 1) * 8 + bit;
+        }
+      }
+    }
+    bool same = k == lastKey;
+    lastKey = k;
+    if (!same || k == key) {
+      return;
+    }
+    if (key) {
+      released(key, ms - keyMs);
+    }
+    if (k) {
+      pressed(k);
+    }
+    key = k;
+    keyMs = ms;
+  }
+
+  void pressed(int k) {
+    if (k == KEY_ON_OFF && sessionOn) {
+      sessionOn = false;
+    }
+    if (k == KEY_LIGHT) {
+      exteriorLight = !exteriorLight;
+    }
+  }
+
+  // Light C steps through colors, and a long press turns it off
+  void released(int k, uint32_t heldMs) {
+    if (k != KEY_LIGHT_C) {
+      return;
+    }
+    if (heldMs >= LONG_PRESS_MS) {
+      interiorLight = false;
+    } else if (interiorLight) {
+      interiorSteps++;
+    } else {
+      interiorLight = true;
+    }
+  }
+};

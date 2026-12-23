@@ -128,6 +128,10 @@ So bit 6 = g, bit 1 = e, bit 3 = b (from `75` = 5 in SET mode, confirmed on the 
 1–6 on the timer (a real session counting down will do it) settles the rest. Firmware can decode with a
 lookup table of seen bytes until then. After Time ▲ from 90 the timer showed `3F 3F` (00), so it wraps.
 
+**The open segments don't stop us reading it (12/22/26).** Under all four possible wirings every digit has its own
+byte with no clashes: 1 = `0C`/`18`, 2 = `4F`/`5B`/`6E`/`7A`, 3 = `5D`/`7C`, 4 = `4D`/`59`/`6C`/`78`, 6 = `77`
+(assuming 6 has its top bar, like the temperature digits). The firmware accepts them all.
+
 ## Key map
 
 Which bit of the 5-byte key reply each button sets. Bytes are numbered 1–5 after the `42`. The real panel
@@ -149,6 +153,9 @@ TM1628 key bits: byte *n* bit 0/1 = K1/K2 on SEG(2n−1), bit 3/4 = K1/K2 on SEG
 All nine buttons sit on K1, one per SEG line, SEG1–SEG9 in order. K2 is unused.
 Captures: [5](../discovery/captures/2026-12-21_capture-5-top-row.md) (top row),
 [7](../discovery/captures/2026-12-21_capture-7-other-buttons.md) (ON/OFF, SET, Light, Light C).
+
+**A listener also sees key presses**, because the panel's replies are on the same DIO. The firmware follows the
+lights and ON/OFF that way.
 
 **Neither light button changes the display**, so the panel bus can't tell us whether a light is on. HomeKit
 light state would have to be tracked from our own presses, or read from a separate sensor.

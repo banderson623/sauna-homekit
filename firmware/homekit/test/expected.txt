@@ -1,0 +1,57 @@
+== capture 4
+   0.005 s  leds 00 | temp -1-1-1 timer -1-1 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   0.178 s  leds 50 | temp -160 timer 90 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+== capture 5-top-row
+   0.010 s  leds 00 | temp -1-1-1 timer -1-1 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   0.142 s  leds 50 | temp -162 timer 90 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   1.690 s  leds 50 | temp -162 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   2.619 s  leds 30 | temp -117 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   3.960 s  leds 30 | temp -170 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   4.371 s  leds 30 | temp -1-1-1 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   4.889 s  leds 30 | temp -170 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   5.198 s  leds 30 | temp -169 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   5.610 s  leds 30 | temp -1-1-1 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   6.127 s  leds 30 | temp -169 timer 90 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   6.540 s  leds 30 | temp -117 timer 00 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   6.952 s  leds 30 | temp -117 timer -1-1 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   7.469 s  leds 30 | temp -117 timer 00 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   7.983 s  leds 30 | temp -117 timer -1-1 | settled 16.7C 90min | session 0 ext 0 int 0 step 0
+   8.087 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   8.397 s  leds 30 | temp -117 timer 90 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   8.809 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   9.326 s  leds 30 | temp -117 timer 90 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   9.841 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+  10.399 s  leds 30 | temp -117 timer 90 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+  10.914 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+  11.431 s  leds 30 | temp -117 timer 90 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+== capture 6-timer-down
+   0.019 s  leds 00 | temp -1-1-1 timer -1-1 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   0.192 s  leds 30 | temp -117 timer 90 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   1.740 s  leds 30 | temp -117 timer 90 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   4.113 s  leds 30 | temp -117 timer 89 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   4.628 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   5.146 s  leds 30 | temp -117 timer 89 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   5.455 s  leds 30 | temp -117 timer 88 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   5.867 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   6.384 s  leds 30 | temp -117 timer 88 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   6.899 s  leds 30 | temp -117 timer 87 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   7.414 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   7.932 s  leds 30 | temp -117 timer 87 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   8.447 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   9.005 s  leds 30 | temp -117 timer 87 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+   9.520 s  leds 30 | temp -117 timer -1-1 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+  10.037 s  leds 30 | temp -117 timer 87 | settled 17.0C 90min | session 0 ext 0 int 0 step 0
+== capture 7-other-buttons
+   0.001 s  leds 00 | temp -1-1-1 timer -1-1 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   0.205 s  leds 30 | temp -117 timer 87 | settled -1.0C -1min | session 0 ext 0 int 0 step 0
+   1.752 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+   5.364 s  leds 34 | temp -117 timer 87 | settled 17.0C 87min | session 1 ext 0 int 0 step 0
+   6.058 s  leds 34 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+   6.396 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+   7.840 s  leds 38 | temp -123 timer 05 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+   8.251 s  leds 38 | temp -1-1-1 timer -1-1 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+   8.770 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+   9.608 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 1 int 0 step 0
+  11.610 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
+  12.476 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 0
+  13.508 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 1

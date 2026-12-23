@@ -1,19 +1,20 @@
 #pragma once
 #include <Arduino.h>
+#include "PanelDecoder.h"
 
-const bool SIMULATED = true;  // the screen says so; false once readings come from the bus
-
-// Everything HomeKit shows about the sauna, split by where it will come from once the bus is wired
-// (docs/protocol.md). For now simulate() fills in the panel fields. Commands only go out after
-// someone arms the sauna at the sauna (docs/safety.md #5).
+// Everything HomeKit shows about the sauna. It's simulated until the panel's bus is heard; from then
+// until a restart it only follows the real panel, and commands from the Home app do nothing, because
+// we listen and don't transmit yet (docs/safety.md #4, #7).
 struct SaunaModel {
+  bool live = false;         // following the real panel, not simulated
+
   // Read from the panel's display RAM (docs/safety.md #7: trust feedback, not commands)
   float currentC = 21;       // RAM 4/6 digits, in the unit RAM 0 bits 5/6 say
   bool heatersOn = false;    // HEATING LED, RAM 0 bit 2: heaters on right now, cycles off at target
   int timerMin = 0;          // RAM 8/10 digits: minutes left in the session
   bool delayedStart = false; // PROGRAM LED, RAM 0 bit 3: the panel's own SET auto-start is pending
 
-  // Not on the display, so these are what we last asked for
+  // Not on the display. Live: worked out from button presses. Simulated: what we last asked for
   bool sessionOn = false;    // ON/OFF pressed to heating. Boots off, no auto-restart (#6)
   bool startedHere = false;  // started from HomeKit, so we may top up the panel's timer
   int elapsedMin = 0;        // minutes since start()
@@ -26,6 +27,7 @@ struct SaunaModel {
   void stop();
   void topUpTimer();  // call each time timerMin changes
   void simulate();  // call every loop()
+  void follow(const PanelDecoder &panel);  // call every loop()
 };
 
 // From the owner's manual: target 67–158°F (25–70°C), timer 0–90 min, counting from the start.

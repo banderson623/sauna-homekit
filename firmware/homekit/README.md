@@ -1,8 +1,12 @@
 # HomeKit firmware
 
-PlatformIO project for the ESP32-S3 (N8R8). Right now it's a **simulated** sauna: nothing is wired
-to the sauna and nothing transmits on the bus. It lets us pair with Apple Home and try the controls
-on the desk before the TM1628 protocol is understood.
+PlatformIO project for the ESP32-S3 (N8R8). It **listens** to the sauna's panel bus and never transmits on it.
+Until it hears the bus, HomeKit shows a **simulated** sauna, so everything can be tried on the desk.
+
+| | Bus never heard since boot | Following the panel | Signal lost |
+| --- | --- | --- | --- |
+| Display | "No panel signal", SIMULATED | what the panel shows | "No panel signal" |
+| HomeKit | simulated sauna, controls work | the real sauna, controls do nothing | off, last temperature |
 
 ## Accessory model
 
@@ -29,37 +33,45 @@ temperature follows (time constant 5 min); otherwise it drifts back toward 70°F
 and ends the session after 2 hours. Heat always boots **off**, with no restart after power loss
 ([safety.md](../../docs/safety.md) #6).
 
-**What comes later.** [`SaunaModel`](src/SaunaModel.h) is the one place the state lives, split by
-where it will come from ([protocol.md](../../docs/protocol.md)):
+## Listening to the panel
 
-| Field | Source once the bus is wired |
+[`SaunaBus.h`](src/SaunaBus.h) reads the bus ([protocol](../../docs/protocol.md), [wiring](../../docs/wiring/README.md))
+with the ESP32's [SPI slave driver](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/spi_slave.html).
+GPIO 4–7 are inputs only: no output pin is configured, and the outputs are cut off from the SPI hardware too.
+[`PanelDecoder.h`](src/PanelDecoder.h) turns frames into state, and `SaunaModel::follow()` hands it to HomeKit:
+
+| Field | Source |
 | --- | --- |
-| `currentC` | Display RAM 4/6 (temperature digits), unit from RAM 0 bit 6 (°F) / bit 5 (°C) |
-| `heatersOn` | HEATING LED, RAM 0 bit 2 |
-| `timerMin` | Display RAM 8/10 (timer digits, lookup table) |
-| `delayedStart` | PROGRAM LED, RAM 0 bit 3: the panel's own SET auto-start is pending |
-| `sessionOn`, lights, `interiorColor` | Not on the display. Tracked from our own key presses |
+| `currentC` | temperature digits, once they've held still for 1.5 s. While someone sets the target the panel blinks the *target* on the same digits, so those are ignored |
+| `heatersOn` | HEATING LED |
+| `timerMin` | timer digits, held still for 1.5 s |
+| `sessionOn` | starts when HEATING lights, ends on an ON/OFF press or timer 00. HEATING alone isn't enough: it goes out whenever the sauna sits at its target |
+| lights | not on the display, so counted from Light and Light C presses |
 
-`simulate()` gets replaced by a reader of the display frames, and `start()` sends a key press only when
-`armed` is set by a local arming step at the sauna (safety.md #5). The panel's buttons only step:
-ON/OFF goes panel on → heating → off, and Light C steps through colors, so pressing them from here means
-tracking where the panel is. Because the light buttons leave no trace on the display, someone pressing
-them at the sauna will put the Home app out of step.
+Where it can be wrong:
+
+- Lights are assumed off when the signal first appears. If one was already on, it reads backward until the next restart with it off.
+- A long press on Light C counts as off after 1 second, which is a guess.
+- If the ESP32 starts mid-session while HEATING happens to be out, Heat reads off until the heaters cycle back on.
+- 100°F and up: the hundreds digit has never been seen. Anything lit there is taken as a 1.
+
+`test/run.sh` replays the real captures through the decoder on the computer and compares with `test/expected.txt`.
+
+Sending commands comes later, and only when `armed` is set by a local arming step at the sauna
+([safety.md](../../docs/safety.md) #5).
 
 ## Status screen
 
 An SSD1306 display on I2C (SDA GPIO 18, SCL GPIO 17, [wiring](../../docs/wiring/README.md#status-display)) shows
-what `SaunaModel` holds. The layout, with the picture rotated 180° because the display is mounted upside down:
+what the sauna's panel shows, blinking included:
 
 ```
-SIMULATED     WiFi OK
-158°F
-Heating           90m
+[POWER] [HEATING]  PROGRAM      highlighted = lit
+ 1 5 8 °F           2 3         temperature, timer
+WiFi OK       LIGHT  COLOR      the lights aren't on the real panel (see above)
 ```
 
-- The state is Off, Heating, or Idle (the heaters are cycled off at the target).
-- The minutes are the panel's timer, so they go from 60 back to 90 when a HomeKit session is topped up.
-- "SIMULATED" stays until `SIMULATED` in `SaunaModel.h` is set to false.
+- In SET mode the digits are the delayed start's hours and minutes, as on the panel.
 - The display is optional. The firmware looks for it at 0x3C and 0x3D once a second and runs the same without it.
 - Ours is 128x64 at 0x3C. A 128x32 module needs a different `SCREEN_HEIGHT` and layout in [`SaunaScreen.h`](src/SaunaScreen.h).
 

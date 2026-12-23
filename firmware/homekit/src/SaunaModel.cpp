@@ -6,6 +6,10 @@ const float AMBIENT_C = 21;
 const float HEAT_TIME_CONSTANT_S = 300;  // simulated sauna gets ~63% of the way there in 5 min
 
 void SaunaModel::start() {
+  if (live) {
+    Serial.println("Sauna: listening only, ignoring start");
+    return;
+  }
   if (!armed) {
     Serial.println("Sauna: not armed, ignoring start");
     return;
@@ -32,6 +36,10 @@ void SaunaModel::topUpTimer() {
 }
 
 void SaunaModel::stop() {
+  if (live) {
+    Serial.println("Sauna: listening only, ignoring stop");
+    return;
+  }
   sessionOn = false;
   startedHere = false;
   timerMin = 0;
@@ -43,7 +51,7 @@ void SaunaModel::stop() {
 void SaunaModel::simulate() {
   static uint32_t last = millis();
   static int seconds = 0;
-  if (millis() - last < 1000) {
+  if (live || millis() - last < 1000) {
     return;
   }
   last += 1000;
@@ -61,4 +69,28 @@ void SaunaModel::simulate() {
       topUpTimer();
     }
   }
+}
+
+// Copies what the real panel says. With the signal gone we can't claim it's heating, so everything
+// reads off; the temperature stays at the last one heard.
+void SaunaModel::follow(const PanelDecoder &panel) {
+  static bool signal = false;
+  if (panel.seen != signal) {
+    signal = panel.seen;
+    Serial.println(signal ? "Panel: signal found, following the real sauna" : "Panel: signal lost");
+  }
+  live = live || panel.seen;
+  if (!live) {
+    return;
+  }
+  if (panel.temp.value >= 0) {
+    currentC = panel.currentC();
+  }
+  timerMin = max(panel.timer.value, 0);
+  heatersOn = panel.led(LED_HEATING);
+  delayedStart = panel.led(LED_PROGRAM);
+  sessionOn = panel.sessionOn;
+  exteriorLight = panel.exteriorLight;
+  interiorLight = panel.interiorLight;
+  interiorColor = panel.interiorSteps % INTERIOR_COLORS;
 }

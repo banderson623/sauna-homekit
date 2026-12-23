@@ -70,9 +70,17 @@ struct SaunaLight : Service::LightBulb {
   }
 
   boolean update() override {
-    light = on->getNewVal();
-    Serial.printf("Sauna: %s %s\n", name, light ? "on" : "off");
+    if (!sauna.live) {
+      light = on->getNewVal();
+      Serial.printf("Sauna: %s %s\n", name, light ? "on" : "off");
+    }
     return true;
+  }
+
+  void loop() override {
+    if (on->getVal() != light) {
+      on->setVal(light);
+    }
   }
 };
 
@@ -92,6 +100,9 @@ struct SaunaColorLight : Service::LightBulb {
   }
 
   boolean update() override {
+    if (sauna.live) {
+      return true;  // loop() puts the real state back
+    }
     sauna.interiorLight = on->getNewVal();
     if (hue->updated()) {
       int best = 0;
@@ -102,7 +113,6 @@ struct SaunaColorLight : Service::LightBulb {
       }
       sauna.interiorColor = best;
     }
-    led->set(Pixel::HSV(INTERIOR_HUES[sauna.interiorColor], 100, sauna.interiorLight ? 20 : 0));
     Serial.printf("Sauna: Interior Light %s, color %d\n", sauna.interiorLight ? "on" : "off", sauna.interiorColor);
     return true;
   }
@@ -113,6 +123,15 @@ struct SaunaColorLight : Service::LightBulb {
   }
 
   void loop() override {
+    static int lit = 0;
+    int now = sauna.interiorLight ? sauna.interiorColor + 1 : 0;
+    if (now != lit) {
+      lit = now;
+      led->set(Pixel::HSV(INTERIOR_HUES[sauna.interiorColor], 100, sauna.interiorLight ? 20 : 0));
+    }
+    if (on->getVal() != sauna.interiorLight) {
+      on->setVal(sauna.interiorLight);
+    }
     // Show the color the panel actually has, not the one that was picked
     int h = INTERIOR_HUES[sauna.interiorColor];
     if ((int)hue->getVal<float>() != h || saturation->getVal<float>() != 100) {
