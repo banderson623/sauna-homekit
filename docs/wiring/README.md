@@ -88,7 +88,7 @@ Rails: **both red rails are 5 V, both black rails are GND.** 3.3 V is only on W1
 ## Status display
 
 A 4-pin SSD1306 (I2C). It runs on 3.3 V from the ESP32 and has nothing to do with the sauna's bus.
-No firmware for it yet.
+The firmware's [status screen](../../firmware/homekit/README.md#status-screen) uses it.
 
 | Wire | From | To | Carries |
 | --- | --- | --- | --- |

@@ -46,7 +46,30 @@ ON/OFF goes panel on → heating → off, and Light C steps through colors, so p
 tracking where the panel is. Because the light buttons leave no trace on the display, someone pressing
 them at the sauna will put the Home app out of step.
 
+## Status screen
+
+An SSD1306 display on I2C (SDA GPIO 18, SCL GPIO 17, [wiring](../../docs/wiring/README.md#status-display)) shows
+what `SaunaModel` holds. The layout, with the picture rotated 180° because the display is mounted upside down:
+
+```
+SIMULATED     WiFi OK
+158°F
+Heating           90m
+```
+
+- The state is Off, Heating, or Idle (the heaters are cycled off at the target).
+- The minutes are the panel's timer, so they go from 60 back to 90 when a HomeKit session is topped up.
+- "SIMULATED" stays until `SIMULATED` in `SaunaModel.h` is set to false.
+- The display is optional. The firmware looks for it at 0x3C and 0x3D once a second and runs the same without it.
+- It assumes 128x64. A 128x32 module needs a different `SCREEN_HEIGHT` and layout in [`SaunaScreen.h`](src/SaunaScreen.h).
+
+Drawn with [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) and
+[Adafruit GFX](https://learn.adafruit.com/adafruit-gfx-graphics-library).
+
 ## Build and flash
+
+**Take jumper J1 out before plugging in USB** ([power rule](../../docs/wiring/README.md#power-rule)).
+
 
 ```bash
 brew install platformio

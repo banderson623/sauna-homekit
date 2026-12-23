@@ -4,6 +4,8 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- Status screen firmware for the SSD1306: temperature, Off/Heating/Idle, timer minutes, Wi-Fi, and a "SIMULATED"
+  label. Builds, but not flashed or seen on the display yet. Size (128x64) and address (0x3C or 0x3D) to confirm.
 - Added an SSD1306 status display to the [wiring](wiring/README.md#status-display): I2C on GPIO 17 (SCL) and 18 (SDA),
   3.3 V from the ESP32. Breadboard build started.
 

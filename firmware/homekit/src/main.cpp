@@ -2,10 +2,12 @@
 // Nothing here touches the sauna bus yet. See SaunaModel for where real readings will go.
 #include "HomeSpan.h"
 #include "SaunaModel.h"
+#include "SaunaScreen.h"
 #include "SaunaServices.h"
 
 void setup() {
   Serial.begin(115200);
+  setupScreen();
   homeSpan.begin(Category::Sensors, "Sauna");
 
   new SpanAccessory();
@@ -23,5 +25,6 @@ void setup() {
 
 void loop() {
   sauna.simulate();
+  updateScreen();
   homeSpan.poll();
 }

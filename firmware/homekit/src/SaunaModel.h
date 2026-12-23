@@ -1,6 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
+const bool SIMULATED = true;  // the screen says so; false once readings come from the bus
+
 // Everything HomeKit shows about the sauna, split by where it will come from once the bus is wired
 // (docs/protocol.md). For now simulate() fills in the panel fields. Commands only go out after
 // someone arms the sauna at the sauna (docs/safety.md #5).
