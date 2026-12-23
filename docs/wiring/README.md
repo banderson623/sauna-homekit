@@ -18,7 +18,7 @@ python3 draw.py && for f in schematic breadboard; do rsvg-convert -z 2 $f.svg -o
 
 | Part | Have it? | Notes |
 | --- | --- | --- |
-| ESP32-S3 N8R8 dev board | yes | |
+| ESP32-S3 N8R8 dev board | yes | **solder its header pins**; pushed-through pins don't make contact |
 | SparkFun BOB-12009 level converter | yes | needs its header pins soldered on |
 | Full-size breadboard (63 rows) + jumpers | yes? | |
 | 6-pin male header for the gray plug | to get | Looks like **JST XH**. Measure pin 1 to pin 6, center to center: 12.5 mm = XH, 10 mm = PH. For XH, a strip of ordinary 0.1" header pins is close enough for a test; for permanent use, get a keyed XH header |

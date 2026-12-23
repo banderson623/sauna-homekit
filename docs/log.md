@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- **Likely cause of the wiring trouble: the ESP32's header pins were never soldered**, only pushed through. A pin checker saw nothing
+  on any breadboard connection (display, converter, bus) while USB and Wi-Fi worked fine. It would also explain the missing 5 V at
+  the sauna and the display dropping out. Next: solder the headers, then retest.
 - First try at the sauna: no signal. 5 V reached the breadboard but not the ESP32 (break not found yet), and R1–R4
   weren't fitted, so the bus wasn't connected either. The sauna and the ESP32 are both fine.
 - Display moved to **SDA GPIO 1, SCL GPIO 2**, because the breadboard contacts at GPIO 17/18 were bad. A wire tester saw SCL,
