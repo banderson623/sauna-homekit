@@ -79,9 +79,6 @@ inline int timerIn(const uint8_t *ram) {
   return twoDigits(timerDigit(ram[8]), timerDigit(ram[10]));
 }
 
-// Does the interior light start at white again when it's turned back on, or keep its color? To confirm
-const bool INTERIOR_STARTS_OVER = false;
-
 // A number that only counts once it has stopped changing (and blinking)
 struct Settled {
   int candidate = BLANK;
@@ -240,10 +237,7 @@ struct PanelDecoder {
     } else if (interiorLight) {
       interiorSteps++;
     } else {
-      interiorLight = true;
-      if (INTERIOR_STARTS_OVER) {
-        interiorSteps = 0;
-      }
+      interiorLight = true;  // it comes back on in the same color
     }
   }
 };
