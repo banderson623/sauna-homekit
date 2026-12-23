@@ -35,9 +35,11 @@ and ends the session after 2 hours. Heat always boots **off**, with no restart a
 
 ## Listening to the panel
 
-[`SaunaBus.h`](src/SaunaBus.h) reads the bus ([protocol](../../docs/protocol.md), [wiring](../../docs/wiring/README.md))
-with the ESP32's [SPI slave driver](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/spi_slave.html).
-GPIO 4–7 are inputs only: no output pin is configured, and the outputs are cut off from the SPI hardware too.
+[`SaunaBus.h`](src/SaunaBus.h) reads the bus ([protocol](../../docs/protocol.md), [wiring](../../docs/wiring/README.md)).
+GPIO 4–7 are plain inputs and nothing writes to them. An interrupt fires when a strobe goes low, then samples the frame in
+software. The ESP32's SPI slave hardware looked like the obvious choice, but on the real bus it counted
+extra clock ticks. It listens to both strobes, so it works with them wired either way round.
+Reading blocks core 1 for up to 3 ms per frame, which is why the display runs on core 0.
 [`PanelDecoder.h`](src/PanelDecoder.h) turns frames into state, and `SaunaModel::follow()` hands it to HomeKit:
 
 | Field | Source |
@@ -46,12 +48,12 @@ GPIO 4–7 are inputs only: no output pin is configured, and the outputs are cut
 | `heatersOn` | HEATING LED |
 | `timerMin` | timer digits, held still for 1.5 s |
 | `sessionOn` | starts when HEATING lights, ends on an ON/OFF press or timer 00. HEATING alone isn't enough: it goes out whenever the sauna sits at its target |
-| lights | not on the display, so counted from Light and Light C presses |
+| lights | not on the display, so counted from presses of the two light buttons |
 
 Where it can be wrong:
 
 - Lights are assumed off when the signal first appears. If one was already on, it reads backward until the next restart with it off.
-- A long press on Light C counts as off after 1 second, which is a guess.
+- A long press on the interior light button counts as off after 1 second, which is a guess.
 - If the ESP32 starts mid-session while HEATING happens to be out, Heat reads off until the heaters cycle back on.
 - 100°F and up: the hundreds digit has never been seen. Anything lit there is taken as a 1.
 

@@ -51,7 +51,7 @@
    7.840 s  leds 38 | temp -123 timer 05 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
    8.251 s  leds 38 | temp -1-1-1 timer -1-1 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
    8.770 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
-   9.608 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 1 int 0 step 0
-  11.610 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 0 step 0
-  12.476 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 0
-  13.508 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 1
+   9.794 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 0
+  11.755 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 1
+  12.353 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 1 int 1 step 1
+  13.364 s  leds 30 | temp -117 timer 87 | settled 17.0C 87min | session 0 ext 0 int 1 step 1

@@ -16,12 +16,13 @@ const uint8_t LED_PROGRAM = 0x08;
 const uint8_t LED_HEATING = 0x04;
 
 // Key reply, as byte (1-5) * 8 + bit
-const int KEY_LIGHT_C = 2 * 8 + 3;
-const int KEY_LIGHT = 3 * 8 + 0;
+// The lights are the other way round from the first key map: seen on the real sauna 12/22/26
+const int KEY_EXTERIOR = 2 * 8 + 3;
+const int KEY_INTERIOR = 3 * 8 + 0;
 const int KEY_ON_OFF = 4 * 8 + 0;
 
 const uint32_t SETTLE_MS = 1500;      // the panel blinks ~0.5 s on and off while a value is being set
-const uint32_t LONG_PRESS_MS = 1000;  // Light C held this long means off. A guess, to confirm
+const uint32_t LONG_PRESS_MS = 1000;  // the interior button held this long means off. A guess, to confirm
 
 inline int tempDigit(uint8_t b) {
   switch (b) {
@@ -195,14 +196,14 @@ struct PanelDecoder {
     if (k == KEY_ON_OFF && sessionOn) {
       sessionOn = false;
     }
-    if (k == KEY_LIGHT) {
+    if (k == KEY_EXTERIOR) {
       exteriorLight = !exteriorLight;
     }
   }
 
-  // Light C steps through colors, and a long press turns it off
+  // The interior button steps through colors, and a long press turns it off
   void released(int k, uint32_t heldMs) {
-    if (k != KEY_LIGHT_C) {
+    if (k != KEY_INTERIOR) {
       return;
     }
     if (heldMs >= LONG_PRESS_MS) {

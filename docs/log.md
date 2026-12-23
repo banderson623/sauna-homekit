@@ -4,6 +4,14 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- **The ESP32 reads the real sauna.** 57°F and 89 min live, display mirroring, HomeKit following, listening through the
+  spare connector with the ESP32 on USB. What it took:
+  - The SPI slave hardware miscounted the live bus (120-bit frames arrived as ~200 bits), most likely because CLK rises
+    slowly through the level converter. The bus is now sampled in software; 633 of 635 frames in one test were whole.
+  - The display's I2C timed out because it shared a core with the bus reader. It now runs on the other core.
+  - As built, sauna pins 3 and 4 are swapped against the diagram: the real panel is on GPIO 4, the empty slot on GPIO 5.
+    Harmless for listening (the firmware listens to both), but it matters before anything is transmitted.
+- **Light and Light C were the wrong way round** in our key map: byte 3 bit 0 is the interior light, byte 2 bit 3 the exterior.
 - **Likely cause of the wiring trouble: the ESP32's header pins were never soldered**, only pushed through. A pin checker saw nothing
   on any breadboard connection (display, converter, bus) while USB and Wi-Fi worked fine. It would also explain the missing 5 V at
   the sauna and the display dropping out. Next: solder the headers, then retest.

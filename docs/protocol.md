@@ -143,8 +143,8 @@ TM1628 key bits: byte *n* bit 0/1 = K1/K2 on SEG(2n−1), bit 3/4 = K1/K2 on SEG
 | Time ▼ | 1 | 0 | `01 00 00 00 00` | K1 · SEG1 |
 | Time ▲ | 1 | 3 | `08 00 00 00 00` | K1 · SEG2 |
 | Temp ▼ | 2 | 0 | `00 01 00 00 00` | K1 · SEG3 |
-| Light C (interior color light) | 2 | 3 | `00 08 00 00 00` | K1 · SEG4 |
-| Light (exterior light) | 3 | 0 | `00 00 01 00 00` | K1 · SEG5 |
+| Exterior light (listed as Light C until 12/22/26) | 2 | 3 | `00 08 00 00 00` | K1 · SEG4 |
+| Interior color light (listed as Light until 12/22/26) | 3 | 0 | `00 00 01 00 00` | K1 · SEG5 |
 | SET (delayed start) | 3 | 3 | `00 00 08 00 00` | K1 · SEG6 |
 | ON/OFF | 4 | 0 | `00 00 00 01 00` | K1 · SEG7 |
 | F/C | 4 | 3 | `00 00 00 08 00` | K1 · SEG8 |

@@ -8,8 +8,8 @@
 
 void setup() {
   Serial.begin(115200);
-  setupScreen();
   setupBus();
+  startScreen();
   homeSpan.begin(Category::Sensors, "Sauna");
 
   new SpanAccessory();
@@ -26,9 +26,7 @@ void setup() {
 }
 
 void loop() {
-  PanelDecoder panel = readBus();
-  sauna.follow(panel);
+  sauna.follow(readBus());
   sauna.simulate();
-  updateScreen(panel);
   homeSpan.poll();
 }

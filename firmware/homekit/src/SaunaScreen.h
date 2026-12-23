@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <Wire.h>
 #include "PanelDecoder.h"
+#include "SaunaBus.h"
 #include "SaunaModel.h"
 
 // Shows what the sauna's own panel shows. SSD1306 on I2C, mounted upside down (docs/wiring/README.md).
@@ -16,6 +17,10 @@ Adafruit_SSD1306 screen(128, SCREEN_HEIGHT, &Wire, -1, 200000);  // 200 kHz, hal
 // The library's begin() returns true even with nothing attached, so ask the bus.
 // Returns the display's address, or 0 if it isn't there.
 int findScreen() {
+  // An unpowered display holds SDA low, which looks like an answer
+  if (!gpio_get_level((gpio_num_t)SCREEN_SDA)) {
+    return 0;
+  }
   for (int address : {0x3C, 0x3D}) {
     Wire.beginTransmission(address);
     if (Wire.endTransmission() == 0) {
@@ -27,7 +32,7 @@ int findScreen() {
 
 void setupScreen() {
   Wire.begin(SCREEN_SDA, SCREEN_SCL);
-  Wire.setTimeOut(10);  // ms, so a stuck bus can't hold up HomeSpan
+  Wire.setTimeOut(50);  // ms
 }
 
 // The segments of each digit, bit 0 = a (top), then clockwise b-f, bit 6 = g (middle)
@@ -98,7 +103,7 @@ const char *screenProblem() {
   return "check GND";
 }
 
-// Call every loop(). Looks for the display once a second and redraws when something changed.
+// Looks for the display once a second and redraws when something changed.
 // Every 5 s it also sets the display up again and redraws, because a loose wire can garble the
 // picture or reset the display without us noticing.
 void updateScreen(const PanelDecoder &panel) {
@@ -168,4 +173,18 @@ void updateScreen(const PanelDecoder &panel) {
   screen.setCursor(0, 56);
   screen.print(wifi ? "WiFi OK" : "No WiFi");
   screen.display();
+}
+
+// Runs on core 0. Reading the panel's bus blocks core 1 for up to 3 ms at a time, and with the display on the
+// same core its I2C transfers timed out and took the bus reading down with them.
+void screenTask(void *) {
+  setupScreen();
+  while (true) {
+    updateScreen(readBus());
+    delay(20);
+  }
+}
+
+void startScreen() {
+  xTaskCreatePinnedToCore(screenTask, "screen", 8192, NULL, 1, NULL, 0);
 }

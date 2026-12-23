@@ -19,7 +19,7 @@ struct SaunaModel {
   bool startedHere = false;  // started from HomeKit, so we may top up the panel's timer
   int elapsedMin = 0;        // minutes since start()
   bool interiorLight = false;
-  int interiorColor = 0;     // index into INTERIOR_HUES, the order Light C steps through
+  int interiorColor = 0;     // index into INTERIOR_HUES, the order the panel button steps through
   bool exteriorLight = false;
   bool armed = true;         // simulated; the real one needs a local arming step
 
@@ -41,7 +41,7 @@ const int MAX_SESSION_MIN = 120;
 // "Sauna Ready" turns on once it's this warm during a session
 const float READY_C = (130 - 32) / 1.8;
 
-// Hues (degrees) of the interior light's colors in Light C order. A guess until we note the real ones.
+// Hues (degrees) of the interior light's colors in button order. A guess until we note the real ones.
 const int INTERIOR_HUES[] = {0, 30, 60, 120, 180, 240, 300};
 const int INTERIOR_COLORS = sizeof(INTERIOR_HUES) / sizeof(INTERIOR_HUES[0]);
 
