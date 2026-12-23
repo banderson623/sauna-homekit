@@ -22,14 +22,13 @@ struct SaunaModel {
   int interiorColor = 0;     // index into INTERIOR_HUES, the order the panel button steps through
   bool exteriorLight = false;
 
-  // Asked for from the Home app and not done yet. -1 = nothing
-  int heatWant = -1;
+  // Still to do on the real sauna. -1 = nothing
+  int heatWant = -1;         // asked for from the Home app
   int timerGoal = -1;
   bool targetWant = false;  // set the panel's target to TARGET_F
 
   void start();
   void stop();
-  void setTimer(int minutes);
   void topUpTimer();  // call each time timerMin changes
   void simulate();  // call every loop()
   void follow(const PanelDecoder &panel);  // call every loop()
@@ -44,9 +43,6 @@ const float TARGET_C = (TARGET_F - 32) / 1.8;
 const int PANEL_TIMER_MIN = 90;
 const int TOP_UP_AT_MIN = 60;
 const int MAX_SESSION_MIN = 120;
-
-// "Sauna Ready" turns on once it's this warm during a session
-const float READY_C = (130 - 32) / 1.8;
 
 // Hues (degrees) of the interior light's colors in button order. A guess until we note the real ones.
 const int INTERIOR_HUES[] = {0, 30, 60, 120, 180, 240, 300};

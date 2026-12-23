@@ -4,6 +4,8 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- Removed the Timer and Sauna Ready tiles from HomeKit; neither was wanted. The timer is still topped up for 2-hour sessions.
+  Both were last in the list, so no re-pair.
 - Starting heat from HomeKit now sets the target to **157°F**. Timer and target use held buttons for big changes and quick taps for
   small ones, instead of one press a second. Tested against pretend control boxes with different hold speeds; how the real one
   behaves (does holding speed it up, does the target wrap at 158) is still to see.

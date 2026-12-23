@@ -23,8 +23,7 @@ void setup() {
   new SaunaHeat();
   new SaunaColorLight();
   new SaunaLight("Exterior Light", sauna.exteriorLight);
-  new SaunaReady();
-  new SaunaTimer();  // new services go last: inserting one renumbers the rest and breaks pairing
+  // New services go last: inserting one renumbers the rest and breaks pairing
 }
 
 void loop() {

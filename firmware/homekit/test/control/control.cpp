@@ -83,11 +83,11 @@ int main(){wait(5);
  reset();P.sessionOn=true;wait(1);sauna.stop();wait(12);ck("off with a wrong guess: ends up off",!on);
  reset();sauna.start();wait(0.3);sauna.stop();wait(12);ck("on then off right away: ends up off",!on);
  reset();dead=true;sauna.start();wait(10);ck("box ignores it: one try, tile goes off",onoff==1&&sauna.heatWant<0&&!sauna.sessionOn);dead=false;
- reset();sauna.setTimer(45);uint32_t t=NOW;while(sauna.timerGoal>0&&NOW-t<200000)step();printf("      90 to 45 took %.0f s\n",(NOW-t)/1000.0);wait(8);ck("timer set to 45",timer==45&&sauna.timerMin==45);
- sauna.setTimer(60);wait(60);ck("timer up to 60",timer==60);
+ reset();sauna.timerGoal=45;uint32_t t=NOW;while(sauna.timerGoal>0&&NOW-t<200000)step();printf("      90 to 45 took %.0f s\n",(NOW-t)/1000.0);wait(8);ck("timer set to 45",timer==45&&sauna.timerMin==45);
+ sauna.timerGoal=60;wait(60);ck("timer up to 60",timer==60);
  reset();sauna.start();wait(5);wait(31*60);ck("topped up at 30 min",timer>85&&on);wait(85*60);ck("still on at 1:56",on);wait(6*60);ck("off by about 2 hours",!on);printf("      heat was on %.1f min, %d ON/OFF presses\n",heatedMs/60000.0,onoff);
  wait(30*60);ck("stays off after",!on);
- reset();boxKey(KEY_ON_OFF);wait(5);timer=70;wait(15*60);ck("started at the panel: timer left alone",timer<=56&&on);sauna.setTimer(90);wait(40);ck("started at the panel: more time refused",timer<60);sauna.stop();wait(8);ck("started at the panel: can be turned off",!on);
+ reset();boxKey(KEY_ON_OFF);wait(5);timer=70;wait(15*60);ck("started at the panel: timer left alone",timer<=56&&on);sauna.stop();wait(8);ck("started at the panel: can be turned off",!on);
  reset();gone=true;wait(5);sauna.start();wait(5);ck("no signal: start is dropped",onoff==0);gone=false;wait(10);ck("and doesn't go out later",!on&&onoff==0);
 
  reset();sauna.start();wait(40);ck("target is 157 after heat on",target==157&&on);sauna.stop();wait(8);
@@ -95,7 +95,7 @@ int main(){wait(5);
  struct{const char*n;int deb,after,s,f;bool w;}B[]={{"slow repeat",60,800,250,250,false},{"typical",60,800,200,50,false},{"very fast",60,500,100,20,true},{"no repeat",60,0,0,0,false},{"needs a longer press",110,800,200,50,true}};
  for(auto&b:B){debounceMs=b.deb;repeatAfter=b.after;repeatStart=b.s;repeatFast=b.f;tempWraps=b.w;
   int from[]={90,20,60,5,88,30},to[]={20,90,90,85,90,33};bool ok=true;double tot=0,worst=0;wrapped=0;
-  for(int i=0;i<6;i++){reset();timer=from[i];wait(3);sauna.setTimer(to[i]);uint32_t t0=NOW;while(sauna.timerGoal>0&&NOW-t0<200000)step();double d=(NOW-t0)/1000.0;tot+=d;worst=max(worst,d);wait(7);ok=ok&&timer==to[i];}
+  for(int i=0;i<6;i++){reset();timer=from[i];wait(3);sauna.timerGoal=to[i];uint32_t t0=NOW;while(sauna.timerGoal>0&&NOW-t0<200000)step();double d=(NOW-t0)/1000.0;tot+=d;worst=max(worst,d);wait(7);ok=ok&&timer==to[i];}
   int tt[]={67,100,158,157,140};double tw=0;
   for(int x:tt){reset();target=x;sauna.start();wait(3);uint32_t t0=NOW;while(sauna.targetWant&&NOW-t0<200000)step();tw=max(tw,(NOW-t0)/1000.0);ok=ok&&target==157&&on;sauna.stop();wait(12);}
   char m[160];snprintf(m,160,"%s: every goal reached (timer worst %.0f s, target worst %.0f s, %d wraps)",b.n,worst,tw,wrapped);ck(m,ok&&!on);}

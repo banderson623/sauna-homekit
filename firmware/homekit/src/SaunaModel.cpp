@@ -32,21 +32,6 @@ void SaunaModel::topUpTimer() {
   }
 }
 
-// While heating, more time is only allowed in a session started from HomeKit, 2 hours in all
-void SaunaModel::setTimer(int minutes) {
-  minutes = constrain(minutes, 1, PANEL_TIMER_MIN);
-  bool running = sessionOn || heatersOn;
-  if (running && minutes > timerMin && (!startedHere || elapsedMin + minutes > MAX_SESSION_MIN)) {
-    Serial.println("Sauna: more time refused, that would go past the limit");
-    return;
-  }
-  if (live) {
-    timerGoal = minutes;
-  } else {
-    timerMin = minutes;
-  }
-}
-
 void SaunaModel::stop() {
   if (live) {
     heatWant = 0;
