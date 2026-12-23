@@ -968,11 +968,11 @@
 <circle cx="1095.0" cy="328.0" r="5" fill="#e9c46a"/>
 <circle cx="1095.0" cy="535.0" r="5" fill="#e9c46a"/>
 <text x="1095.0" y="524.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">4</text>
-<text x="1095.0" y="348.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">1</text>
+<text x="1095.0" y="348.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">1</text>
 <circle cx="1118.0" cy="328.0" r="5" fill="#e9c46a"/>
 <circle cx="1118.0" cy="535.0" r="5" fill="#e9c46a"/>
 <text x="1118.0" y="524.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">5</text>
-<text x="1118.0" y="348.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">2</text>
+<text x="1118.0" y="348.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">2</text>
 <circle cx="1141.0" cy="328.0" r="5" fill="#e9c46a"/>
 <circle cx="1141.0" cy="535.0" r="5" fill="#e9c46a"/>
 <text x="1141.0" y="524.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">6</text>
@@ -991,11 +991,11 @@
 <text x="1210.0" y="348.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">39</text>
 <circle cx="1233.0" cy="328.0" r="5" fill="#e9c46a"/>
 <circle cx="1233.0" cy="535.0" r="5" fill="#e9c46a"/>
-<text x="1233.0" y="524.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">17</text>
+<text x="1233.0" y="524.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">17</text>
 <text x="1233.0" y="348.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">38</text>
 <circle cx="1256.0" cy="328.0" r="5" fill="#e9c46a"/>
 <circle cx="1256.0" cy="535.0" r="5" fill="#e9c46a"/>
-<text x="1256.0" y="524.0" font-size="11.5" fill="#ffe08a" text-anchor="middle" font-weight="bold">18</text>
+<text x="1256.0" y="524.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">18</text>
 <text x="1256.0" y="348.0" font-size="10" fill="#93a1ab" text-anchor="middle" font-weight="normal">37</text>
 <circle cx="1279.0" cy="328.0" r="5" fill="#e9c46a"/>
 <circle cx="1279.0" cy="535.0" r="5" fill="#e9c46a"/>
@@ -1249,18 +1249,18 @@
 <circle cx="1049.0" cy="558.0" r="5.5" fill="#f77f00"/>
 <rect x="898.0" y="426.0" width="26.0" height="16.0" fill="#fff" stroke="#f77f00" rx="4" stroke-width="1.5" />
 <text x="911.0" y="438.5" font-size="12" fill="#f77f00" text-anchor="middle" font-weight="bold">D2</text>
-<path d="M727.0 374.0 L865.0 374.0 L865.0 695.0 L1233.0 695.0 L1233.0 558.0" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M727.0 374.0 L865.0 374.0 L865.0 695.0 L1233.0 695.0 L1233.0 558.0" stroke="#d6336c" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M727.0 374.0 L934.0 374.0 L934.0 247.0 L1118.0 247.0 L1118.0 305.0" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M727.0 374.0 L934.0 374.0 L934.0 247.0 L1118.0 247.0 L1118.0 305.0" stroke="#d6336c" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="727.0" cy="374.0" r="5.5" fill="#d6336c"/>
-<circle cx="1233.0" cy="558.0" r="5.5" fill="#d6336c"/>
-<rect x="852.0" y="426.0" width="26.0" height="16.0" fill="#fff" stroke="#d6336c" rx="4" stroke-width="1.5" />
-<text x="865.0" y="438.5" font-size="12" fill="#d6336c" text-anchor="middle" font-weight="bold">D3</text>
-<path d="M704.0 397.0 L819.0 397.0 L819.0 715.0 L1256.0 715.0 L1256.0 558.0" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M704.0 397.0 L819.0 397.0 L819.0 715.0 L1256.0 715.0 L1256.0 558.0" stroke="#0b8fa8" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1118.0" cy="305.0" r="5.5" fill="#d6336c"/>
+<rect x="1013.0" y="239.0" width="26.0" height="16.0" fill="#fff" stroke="#d6336c" rx="4" stroke-width="1.5" />
+<text x="1026.0" y="251.5" font-size="12" fill="#d6336c" text-anchor="middle" font-weight="bold">D3</text>
+<path d="M704.0 397.0 L865.0 397.0 L865.0 273.0 L1095.0 273.0 L1095.0 305.0" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M704.0 397.0 L865.0 397.0 L865.0 273.0 L1095.0 273.0 L1095.0 305.0" stroke="#0b8fa8" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="704.0" cy="397.0" r="5.5" fill="#0b8fa8"/>
-<circle cx="1256.0" cy="558.0" r="5.5" fill="#0b8fa8"/>
-<rect x="806.0" y="426.0" width="26.0" height="16.0" fill="#fff" stroke="#0b8fa8" rx="4" stroke-width="1.5" />
-<text x="819.0" y="438.5" font-size="12" fill="#0b8fa8" text-anchor="middle" font-weight="bold">D4</text>
+<circle cx="1095.0" cy="305.0" r="5.5" fill="#0b8fa8"/>
+<rect x="967.0" y="265.0" width="26.0" height="16.0" fill="#fff" stroke="#0b8fa8" rx="4" stroke-width="1.5" />
+<text x="980.0" y="277.5" font-size="12" fill="#0b8fa8" text-anchor="middle" font-weight="bold">D4</text>
 <rect x="621.2" y="80.0" width="234.6" height="237.0" fill="#17427a" stroke="#0b2545" rx="6" stroke-width="1.5" />
 <rect x="631.2" y="120.0" width="214.6" height="125.0" fill="#05070a" stroke="#333" rx="3" stroke-width="1.5" />
 <text x="738.5" y="175.0" font-size="18" fill="#8fe3ff" text-anchor="middle" font-weight="bold">SSD1306 display</text>
@@ -1290,7 +1290,7 @@
 <path d="M840.0 908.0 L874.0 908.0" stroke="#2a9d4a" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round" />
 <text x="884.0" y="913.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal">DIO (GPIO 7)</text>
 <path d="M998.0 908.0 L1032.0 908.0" stroke="#d6336c" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round" />
-<text x="1042.0" y="913.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal">SCL (GPIO 17)</text>
-<path d="M1164.0 908.0 L1198.0 908.0" stroke="#0b8fa8" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round" />
-<text x="1208.0" y="913.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal">SDA (GPIO 18)</text>
+<text x="1042.0" y="913.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal">SCL (GPIO 2)</text>
+<path d="M1156.0 908.0 L1190.0 908.0" stroke="#0b8fa8" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1200.0" y="913.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal">SDA (GPIO 1)</text>
 <text x="60.0" y="940.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal">R1–R4: 330 Ω.   F1: 0.5 A resettable fuse.</text></svg>

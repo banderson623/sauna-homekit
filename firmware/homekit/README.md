@@ -62,7 +62,7 @@ Sending commands comes later, and only when `armed` is set by a local arming ste
 
 ## Status screen
 
-An SSD1306 display on I2C (SDA GPIO 18, SCL GPIO 17, [wiring](../../docs/wiring/README.md#status-display)) shows
+An SSD1306 display on I2C (SDA GPIO 1, SCL GPIO 2, [wiring](../../docs/wiring/README.md#status-display)) shows
 what the sauna's panel shows, blinking included:
 
 ```

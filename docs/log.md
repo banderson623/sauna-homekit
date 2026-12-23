@@ -4,6 +4,11 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- First try at the sauna: no signal. 5 V reached the breadboard but not the ESP32 (break not found yet), and R1–R4
+  weren't fitted, so the bus wasn't connected either. The sauna and the ESP32 are both fine.
+- Display moved to **SDA GPIO 1, SCL GPIO 2**, because the breadboard contacts at GPIO 17/18 were bad. A wire tester saw SCL,
+  VCC and GND all drop out at different times, which points at the display's own pins too. The firmware now names
+  the loose wire in the log.
 - The display showed noise with only "SIMULATED" readable: it was connecting and dropping every second or two (loose
   wire), so pictures arrived in part. The firmware now sets it up and redraws every 5 s, at 200 kHz instead of
   400 kHz. The wire itself still needs fixing.

@@ -31,9 +31,10 @@ RESISTORS = [("R1", "DIO", "d18", "e28"), ("R2", "CLK", "c19", "d29"),
              ("R3", "STB_B", "b22", "c30"), ("R4", "STB_A", "a23", "b31")]
 # display: turned around so its pins sit in column j and its body hangs over the unused end of the top rails
 OLED = [("SDA", "j28"), ("SCL", "j29"), ("VCC", "j30"), ("GND", "j31")]
-# label, net, from, to, row where the wire turns, how far below row a it runs (None = goes up to the rail)
+# label, net, from, to, row where the wire turns, how far below row a it runs (negative = above row j,
+# None = goes up to the rail)
 OLED_WIRES = [("D1", "GND", "i31", "T-36", 36, None), ("D2", "3V3", "h30", "a43", 37, 22),
-              ("D3", "SCL", "g29", "a51", 35, 137), ("D4", "SDA", "f28", "a52", 33, 157)]
+              ("D3", "SCL", "g29", "j46", 38, -58), ("D4", "SDA", "f28", "j45", 35, -32)]
 FUSE = ("g4", "g2")
 CAP = ("B+55", "B-55")
 
@@ -78,7 +79,7 @@ def check():
         {"sauna 1 GND", "conv GND (hv)", "conv GND (lv)", "esp J1-22 G", "C1 -", "oled GND"},
         {"sauna 2 5V", "conv HV", "esp J1-21 5V", "C1 +"},
         {"conv LV", "esp J1-1 3V3"}, {"esp J1-2 3V3", "oled VCC"},
-        {"esp J1-10 17", "oled SCL"}, {"esp J1-11 18", "oled SDA"},
+        {"esp J3-5 2", "oled SCL"}, {"esp J3-4 1", "oled SDA"},
         {"sauna 3 STB a", "conv HV4"}, {"conv LV4", "esp J1-4 4"},
         {"sauna 4 STB b", "conv HV3"}, {"conv LV3", "esp J1-5 5"},
         {"sauna 5 CLK", "conv HV2"}, {"conv LV2", "esp J1-6 6"},
@@ -206,9 +207,10 @@ def breadboard():
         x = X0 + (ESP_ROW + i) * P
         for y in (top, bot):
             dot(x, y, "#e9c46a", 5)
-        hot = i in (0, 1, 3, 4, 5, 6, 9, 10, 20, 21)
+        hot = i in (0, 1, 3, 4, 5, 6, 20, 21)
         text(x, bot - 11, ESP_J1[i], 11.5 if hot else 10, "#ffe08a" if hot else "#93a1ab", weight="bold" if hot else "normal")
-        text(x, top + 20, ESP_J3[i], 10, "#93a1ab")
+        hot = i in (3, 4)
+        text(x, top + 20, ESP_J3[i], 11.5 if hot else 10, "#ffe08a" if hot else "#93a1ab", weight="bold" if hot else "normal")
 
     # converter: HV pins in column g, LV pins in column e
     x1, x2 = X0 + CONV_ROW * P, X0 + (CONV_ROW + 5) * P
@@ -283,12 +285,15 @@ def breadboard():
         tx = X0 + turn * P
         pts = [(ax, ay), (tx, ay), (bx, by)]
         if depth:
-            pts = [(ax, ay), (tx, ay), (tx, Y["a"] + depth), (bx, Y["a"] + depth), (bx, by)]
+            lane = Y["a"] + depth if depth > 0 else Y["j"] + depth
+            pts = [(ax, ay), (tx, ay), (tx, lane), (bx, lane), (bx, by)]
         col = COLOR[net]
         path(pts, col)
         dot(ax, ay, col, 5.5)
         dot(bx, by, col, 5.5)
         ly = Y["e"] - 32 if depth else Y["j"] - 60
+        if depth and depth < 0:
+            tx, ly = (tx + bx) / 2, lane
         rect(tx - 13, ly - 8, 26, 16, "#fff", col, 4, 1.5)
         text(tx, ly + 4.5, name, 12, col, weight="bold")
 
@@ -311,7 +316,7 @@ def breadboard():
     x = 60
     for key, label in (("GND", "GND"), ("5V", "5 V"), ("3V3", "3.3 V"), ("STB_A", "STB a (GPIO 4)"), ("STB_B", "STB b (GPIO 5)"),
                        ("CLK", "CLK (GPIO 6)"), ("DIO", "DIO (GPIO 7)"),
-                       ("SCL", "SCL (GPIO 17)"), ("SDA", "SDA (GPIO 18)")):
+                       ("SCL", "SCL (GPIO 2)"), ("SDA", "SDA (GPIO 1)")):
         path([(x, y), (x + 34, y)], COLOR[key], 6, False)
         text(x + 44, y + 5, label, 15, anchor="start")
         x += 62 + 8 * len(label)
@@ -388,8 +393,8 @@ def schematic():
     text(350, ys["DIO"] - 10, "data, shared", 13, COLOR["DIO"])
     # display
     pin_box(1470, 330, 170, 255, "Display", "SSD1306, I2C", "#e4f3f7")
-    for net, label, y, gpio in (("3V3", "VCC", 365, "3V3"), ("SCL", "SCL", 425, "GPIO 17"),
-                                ("SDA", "SDA", 485, "GPIO 18"), ("GND", "GND", 545, "G")):
+    for net, label, y, gpio in (("3V3", "VCC", 365, "3V3"), ("SCL", "SCL", 425, "GPIO 2"),
+                                ("SDA", "SDA", 485, "GPIO 1"), ("GND", "GND", 545, "G")):
         path([(1260, y), (1470, y)], COLOR[net], 4, False)
         text(1250, y + 5, gpio, 15, anchor="end", weight="bold")
         text(1482, y + 5, label, 15, anchor="start", weight="bold")

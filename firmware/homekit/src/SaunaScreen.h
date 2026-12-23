@@ -7,8 +7,8 @@
 
 // Shows what the sauna's own panel shows. SSD1306 on I2C, mounted upside down (docs/wiring/README.md).
 // Optional: with no display attached this does nothing, and one plugged in later is picked up.
-const int SCREEN_SDA = 18;
-const int SCREEN_SCL = 17;
+const int SCREEN_SDA = 1;
+const int SCREEN_SCL = 2;
 const int SCREEN_HEIGHT = 64;  // a 128x32 module needs 32 here and a smaller layout
 
 Adafruit_SSD1306 screen(128, SCREEN_HEIGHT, &Wire, -1, 200000);  // 200 kHz, half the default, for jumper wires
@@ -82,6 +82,22 @@ void drawPanel(const PanelDecoder &panel) {
   drawLabel(98, 55, "COLOR", panel.interiorLight);
 }
 
+// Which wire is loose when the display doesn't answer. The display's own pull-ups hold SDA and SCL
+// high through its VCC, so a line that reads low isn't connected.
+const char *screenProblem() {
+  Wire.end();
+  pinMode(SCREEN_SDA, INPUT_PULLDOWN);
+  pinMode(SCREEN_SCL, INPUT_PULLDOWN);
+  delay(2);
+  bool sda = digitalRead(SCREEN_SDA);
+  bool scl = digitalRead(SCREEN_SCL);
+  setupScreen();
+  if (!sda && !scl) return "check VCC, or both SDA and SCL";
+  if (!sda) return "check SDA";
+  if (!scl) return "check SCL";
+  return "check GND";
+}
+
 // Call every loop(). Looks for the display once a second and redraws when something changed.
 // Every 5 s it also sets the display up again and redraws, because a loose wire can garble the
 // picture or reset the display without us noticing.
@@ -91,6 +107,7 @@ void updateScreen(const PanelDecoder &panel) {
   static uint32_t lastSetup = 0;
   static int address = 0;
   static String shown;
+  static String problem;
 
   if (millis() - lastLook >= 1000) {
     lastLook = millis();
@@ -98,7 +115,17 @@ void updateScreen(const PanelDecoder &panel) {
     if (found != address) {
       address = found;
       shown = "";
-      Serial.printf(found ? "Screen: found at 0x%02X\n" : "Screen: disconnected\n", found);
+      problem = "";
+      if (found) {
+        Serial.printf("Screen: found at 0x%02X\n", found);
+      }
+    }
+    if (!found) {
+      String p = screenProblem();
+      if (p != problem) {
+        problem = p;
+        Serial.printf("Screen: not found, %s\n", p.c_str());
+      }
     }
   }
   if (!address || millis() - lastDraw < 50) {

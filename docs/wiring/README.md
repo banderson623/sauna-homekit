@@ -82,7 +82,7 @@ Rails: **both red rails are 5 V, both black rails are GND.** 3.3 V is only on W1
 
 - **Go by the labels printed on the boards, not just the drawing.** ESP32 clones vary. The left header should
   read 3V3, 3V3, RST, 4, 5, 6, 7 … 5V, G. The other side of the ESP32 lands in column i or j, depending on
-  the board's width; nothing connects there.
+  the board's width; only the display's two data wires connect there.
 - Some breadboards split the rails in the middle. If yours does (a gap in the red and black lines), bridge each one.
 
 ## Status display
@@ -95,13 +95,14 @@ The firmware's [status screen](../../firmware/homekit/README.md#status-screen) u
 | display | j28–j31 | | SDA, SCL, VCC, GND |
 | D1 | i31 (GND) | top GND, row 36 | GND |
 | D2 | h30 (VCC) | a43 (second 3V3 pin) | 3.3 V, **not** the 5 V rail |
-| D3 | g29 (SCL) | a51 (GPIO 17) | I2C clock |
-| D4 | f28 (SDA) | a52 (GPIO 18) | I2C data |
+| D3 | g29 (SCL) | j46 (GPIO 2) | I2C clock |
+| D4 | f28 (SDA) | j45 (GPIO 1) | I2C data |
 
 - **Match the names printed on the display, not the positions.** Some modules swap GND and VCC, and
   reversed power can kill the display. If yours is in a different order, move D1–D4 to match.
 - It sits upside down so its body hangs over the unused end of the top rails. Firmware rotates the picture
   180°. Four longer jumpers to the same holes also work if you'd rather mount it elsewhere.
+- The serial log names a loose wire: `Screen: not found, check SCL`.
 - If it has 6 or 7 pins (CS, DC, RES), it's the SPI version and this wiring doesn't apply.
 - Why 3.3 V: most modules pull SDA and SCL up to VCC, and the ESP32's pins can't take 5 V.
 
