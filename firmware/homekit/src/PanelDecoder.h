@@ -165,6 +165,10 @@ struct PanelDecoder {
     if ((data[0] & LED_HEATING) && !led(LED_HEATING)) {
       sessionOn = true;
     }
+    // POWER goes dark when the sauna is fully off. The lights only work while it's on
+    if (led(LED_POWER) && !(data[0] & LED_POWER)) {
+      exteriorLight = interiorLight = sessionOn = false;
+    }
     memcpy(ram, data, 14);
     seen = true;
     lastMs = ms;
@@ -222,14 +226,14 @@ struct PanelDecoder {
     if (k == KEY_ON_OFF && sessionOn) {
       sessionOn = false;
     }
-    if (k == KEY_EXTERIOR) {
+    if (k == KEY_EXTERIOR && led(LED_POWER)) {
       exteriorLight = !exteriorLight;
     }
   }
 
   // The interior button steps through colors, and a long press turns it off
   void released(int k, uint32_t heldMs) {
-    if (k != KEY_INTERIOR) {
+    if (k != KEY_INTERIOR || !led(LED_POWER)) {
       return;
     }
     if (heldMs >= LONG_PRESS_MS) {

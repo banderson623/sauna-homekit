@@ -7,6 +7,7 @@
 // button presses (SaunaControl.h).
 struct SaunaModel {
   bool live = false;         // following the real panel, not simulated
+  bool awake = true;         // POWER LED. Fully off, the panel is dark and only ON/OFF does anything
 
   // Read from the panel's display RAM (docs/safety.md #7: trust feedback, not commands)
   float currentC = 21;       // RAM 4/6 digits, in the unit RAM 0 bits 5/6 say
@@ -24,6 +25,7 @@ struct SaunaModel {
 
   // Still to do on the real sauna. -1 = nothing
   int heatWant = -1;         // asked for from the Home app
+  bool wakeWant = false;     // turn the sauna on without heat
   int timerGoal = -1;
   bool targetWant = false;  // set the panel's target to TARGET_F
 

@@ -67,6 +67,7 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 
 | Home app | What it does |
 | --- | --- |
+| Heat or a light on, while the sauna is fully off | One ON/OFF press to wake it, sent only while the panel is completely dark. No heat unless Heat was asked for |
 | Heat on | One ON/OFF press, then waits for HEATING to light. No second try. Then sets the target to **157°F** (`TARGET_F`) |
 | Heat off | One ON/OFF press. Presses again if HEATING is still lit |
 | (no tile) Timer top-up | Holds Time ▲ or ▼ for a change of 12 minutes or more and lets go early ([`ButtonHold.h`](src/ButtonHold.h)), then taps, then checks the display and corrects |
@@ -83,8 +84,8 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 - While the target is being set, the panel shows it on the temperature digits, so HomeKit's temperature holds still for 6.5 s after
   any Temp press.
 - SET and F/C are never pressed. `PANEL_CONTROL` in `SaunaBus.h` turns all control off.
-- **Light tiles show that a press was sent, not that the light changed**, because lights aren't on the display. After a restart they're
-  assumed off and the interior light at white. Holding the interior button at the panel until it's off gets on/off back in step.
+- **Light tiles show that a press was sent, not that the light changed**, because lights aren't on the display.
+  They're saved in flash for updates and crashes ([`LightMemory.h`](src/LightMemory.h)), and assumed off after a power loss. Holding the interior button at the panel until it's off gets on/off back in step.
 
 `test/run.sh` also runs this logic against a pretend control box.
 

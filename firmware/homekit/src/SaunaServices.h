@@ -76,10 +76,12 @@ struct LightRequest {
 
   // Call every loop(). Presses the button if it's still needed. True while the tile should keep showing the request
   bool work(bool light, int key, int reads) {
-    if (want >= 0 && (millis() - since > 6000 || (!pressing() && light == (want == 1)))) {
+    if (want >= 0 && (millis() - since > 10000 || (!pressing() && light == (want == 1)))) {
       want = -1;
     }
-    if (want >= 0 && !pressing()) {
+    if (want == 1 && !sauna.awake) {
+      sauna.wakeWant = true;  // the lights need the sauna on, without heat
+    } else if (want >= 0 && !pressing()) {
       pressButton(key, reads);
     }
     return want >= 0;

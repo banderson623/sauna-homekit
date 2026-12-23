@@ -7,10 +7,36 @@
 
 const uint32_t LED_WAIT_MS = 2500;  // HEATING lit 0.7 s after ON/OFF, and went out 0.3 s after
 
+// From fully off, ON/OFF only wakes the panel. From awake it starts the heat, so this presses only while the panel
+// is dark.
+void workWake(const PanelDecoder &panel) {
+  static int tries = 0;
+  static uint32_t pressMs = -LED_WAIT_MS;
+  if (pressing()) {
+    pressMs = millis();
+    return;
+  }
+  if (sauna.awake || !sauna.wakeWant || !panel.seen) {
+    sauna.wakeWant = false;
+    tries = 0;
+    return;
+  }
+  if (millis() - pressMs < LED_WAIT_MS) {
+    return;
+  }
+  if (tries >= 2) {
+    Serial.println("Sauna: couldn't wake it");
+    sauna.wakeWant = false;
+    sauna.heatWant = -1;
+  } else if (pressButton(KEY_ON_OFF, 8)) {
+    Serial.println("Sauna: waking it");
+    tries++;
+    pressMs = millis();
+  }
+}
+
 // ON/OFF is one button that steps, so a wrong guess about the state would do the opposite. Hence:
-// stopping presses again if HEATING is lit afterward. Starting gets a second press if the first didn't light it,
-// because from fully off the first one only wakes the panel (the manual). Not when it's already hot: then HEATING may stay
-// dark because the sauna is at its target, and a second press would turn it off.
+// starting gets a single press once the sauna is awake, and stopping presses again if HEATING is lit afterward.
 void workHeat(const PanelDecoder &panel, uint32_t &startedMs) {
   static int working = -1;
   static int tries = 0;
@@ -40,10 +66,18 @@ void workHeat(const PanelDecoder &panel, uint32_t &startedMs) {
   if (millis() - pressMs < LED_WAIT_MS) {
     return;
   }
+  if (working == 1 && !panel.seen) {
+    sauna.heatWant = -1;  // never hold on to a start and send it later
+    return;
+  }
+  if (working == 1 && !sauna.awake && tries == 0) {
+    sauna.wakeWant = true;
+    return;
+  }
   if (working == 0 && !lit && !panel.sessionOn) {
     sauna.heatWant = -1;
     Serial.println("Sauna: heat is off");
-  } else if (tries >= (working == 0 ? 4 : sauna.currentC < 60 ? 2 : 1)) {
+  } else if (tries >= (working ? 1 : 4)) {
     sauna.heatWant = -1;
     Serial.println(working ? "Sauna: HEATING didn't light, giving up" : "Sauna: HEATING IS STILL ON, turn it off at the panel");
   } else if (pressButton(KEY_ON_OFF, 8)) {
@@ -177,6 +211,10 @@ void controlSauna(const PanelDecoder &panel) {
   static Stepper timer("timer", KEY_TIME_UP, KEY_TIME_DOWN, false);
   if (sauna.heatWant >= 0) {
     releaseHold();  // turning heat off can't wait for the timer
+  }
+  workWake(panel);
+  if (sauna.wakeWant) {
+    return;
   }
   workHeat(panel, startedMs);
   if (sauna.heatWant < 0) {

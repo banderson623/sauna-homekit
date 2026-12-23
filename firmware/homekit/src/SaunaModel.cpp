@@ -93,6 +93,7 @@ void SaunaModel::follow(const PanelDecoder &panel) {
     currentC = panel.currentC();
   }
   timerMin = max(panel.timer.value, 0);
+  awake = panel.led(LED_POWER);
   heatersOn = panel.led(LED_HEATING);
   delayedStart = panel.led(LED_PROGRAM);
   sessionOn = panel.sessionOn;

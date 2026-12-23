@@ -4,9 +4,14 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- **Fully off looks different on the bus:** the frames keep coming, but display RAM is all `00`, POWER LED included. So the
+  firmware can tell off from awake. Heat on, or either light on, now wakes the sauna first if it's off (no heat for the lights).
+  Flashed; not tried on the sauna yet.
+- Light states are saved in the ESP32's flash and restored after an update or crash. After losing power they're assumed off.
+- The control tests caught a start being held while there was no signal and sent when it came back. Fixed: it's dropped.
 - Interior light colors, in button order: **white, red, green, blue, orange, yellow, purple, color cycle**, then white again. The Home
-  app's color picker now steps to the closest one. Flashed, not tried yet. The light keeps its color when it's
-  turned off and on.
+  app's color picker now steps to the closest one. Flashed, not tried yet. It always comes back on
+  in white after being off.
 - Removed the Timer and Sauna Ready tiles from HomeKit; neither was wanted. The timer is still topped up for 2-hour sessions.
   Both were last in the list, so no re-pair.
 - Starting heat from HomeKit now sets the target to **157°F**. Timer and target use held buttons for big changes and quick taps for
