@@ -61,7 +61,7 @@ Heating           90m
 - The minutes are the panel's timer, so they go from 60 back to 90 when a HomeKit session is topped up.
 - "SIMULATED" stays until `SIMULATED` in `SaunaModel.h` is set to false.
 - The display is optional. The firmware looks for it at 0x3C and 0x3D once a second and runs the same without it.
-- It assumes 128x64. A 128x32 module needs a different `SCREEN_HEIGHT` and layout in [`SaunaScreen.h`](src/SaunaScreen.h).
+- Ours is 128x64 at 0x3C. A 128x32 module needs a different `SCREEN_HEIGHT` and layout in [`SaunaScreen.h`](src/SaunaScreen.h).
 
 Drawn with [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) and
 [Adafruit GFX](https://learn.adafruit.com/adafruit-gfx-graphics-library).

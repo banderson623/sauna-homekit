@@ -8,7 +8,7 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
   label. Flashed: boots, stays paired, joins Wi-Fi. The display wasn't
   detected at first (3.3 V was fine, neither data line was pulled high), then answered at **0x3C** on SDA 18 / SCL 17
   while the wiring was being checked, so probably a loose contact. Found on 4 of 4 restarts since.
-  Still to confirm by eye: 128x64 size and which way up.
+  The picture looks right on the display, so 128x64 and the 180° rotation are correct.
 - Added an SSD1306 status display to the [wiring](wiring/README.md#status-display): I2C on GPIO 17 (SCL) and 18 (SDA),
   3.3 V from the ESP32. Breadboard build started.
 
