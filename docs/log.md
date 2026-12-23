@@ -5,8 +5,10 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 ## 12/22/26
 
 - Status screen firmware for the SSD1306: temperature, Off/Heating/Idle, timer minutes, Wi-Fi, and a "SIMULATED"
-  label. Flashed: boots, stays paired, joins Wi-Fi. No display answered at 0x3C or 0x3D yet, so the screen itself
-  is unconfirmed (wiring, address, and 128x64 size to check).
+  label. Flashed: boots, stays paired, joins Wi-Fi. The display wasn't
+  detected at first (3.3 V was fine, neither data line was pulled high), then answered at **0x3C** on SDA 18 / SCL 17
+  while the wiring was being checked, so probably a loose contact. Found on 4 of 4 restarts since.
+  Still to confirm by eye: 128x64 size and which way up.
 - Added an SSD1306 status display to the [wiring](wiring/README.md#status-display): I2C on GPIO 17 (SCL) and 18 (SDA),
   3.3 V from the ESP32. Breadboard build started.
 
