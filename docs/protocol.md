@@ -160,6 +160,9 @@ lights and ON/OFF that way.
 **Neither light button changes the display**, so the panel bus can't tell us whether a light is on. HomeKit
 light state would have to be tracked from our own presses, or read from a separate sensor.
 
+**The controller acts on key replies in the empty slot (confirmed 12/22/26).** The ESP32 answered the empty slot's reads with
+the exterior light's key for 8 reads and the real light changed. Second-panel emulation works.
+
 ## Panel behavior (from the manual)
 
 From the Canadian Spa owner's manual for HY-Y202/204/360/380/350 (2016), pages 14–15

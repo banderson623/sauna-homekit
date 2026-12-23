@@ -92,9 +92,10 @@ struct PanelDecoder {
   int interiorSteps = 0;
 
   uint8_t lastRam[14] = {};
-  int lastKey = 0;
-  int key = 0;
-  uint32_t keyMs = 0;
+  // Per panel slot, because their replies alternate
+  int lastKey[2] = {};
+  int key[2] = {};
+  uint32_t keyMs[2] = {};
 
   bool led(uint8_t mask) const {
     return ram[0] & mask;
@@ -122,11 +123,12 @@ struct PanelDecoder {
     *this = PanelDecoder();
   }
 
-  void frame(const uint8_t *data, int bits, uint32_t ms) {
+  // slot: which strobe the frame came on, 0 or 1. Doesn't matter for display writes
+  void frame(const uint8_t *data, int bits, uint32_t ms, int slot = 0) {
     if (bits == 120 && data[0] == 0xC0) {
       display(data + 1, ms);
     } else if (bits == 48 && data[0] == 0x42) {
-      keys(data + 1, ms);
+      keys(data + 1, ms, slot);
     }
   }
 
@@ -165,7 +167,7 @@ struct PanelDecoder {
     }
   }
 
-  void keys(const uint8_t *data, uint32_t ms) {
+  void keys(const uint8_t *data, uint32_t ms, int slot) {
     int k = 0;
     for (int i = 0; i < 5; i++) {
       for (int bit = 0; bit < 8; bit++) {
@@ -177,19 +179,19 @@ struct PanelDecoder {
         }
       }
     }
-    bool same = k == lastKey;
-    lastKey = k;
-    if (!same || k == key) {
+    bool same = k == lastKey[slot];
+    lastKey[slot] = k;
+    if (!same || k == key[slot]) {
       return;
     }
-    if (key) {
-      released(key, ms - keyMs);
+    if (key[slot]) {
+      released(key[slot], ms - keyMs[slot]);
     }
     if (k) {
       pressed(k);
     }
-    key = k;
-    keyMs = ms;
+    key[slot] = k;
+    keyMs[slot] = ms;
   }
 
   void pressed(int k) {

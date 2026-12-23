@@ -1,5 +1,6 @@
 #pragma once
 #include "HomeSpan.h"
+#include "SaunaBus.h"
 #include "SaunaModel.h"
 
 // HomeKit services for the sauna. update() passes Home app changes to the model;
@@ -59,10 +60,39 @@ struct SaunaHeat : Service::HeaterCooler {
   }
 };
 
+// Key reads come every ~20.6 ms. The panel's own presses last 7-11 reads
+const int SHORT_PRESS = 8;
+const int LONG_PRESS = 73;  // ~1.5 s
+
+// What the Home app asked a light to be. Quick taps wait for the press before them, and the last one wins.
+struct LightRequest {
+  int want = -1;
+  uint32_t since = 0;
+
+  void ask(bool on) {
+    want = on;
+    since = millis();
+  }
+
+  // Call every loop(). Presses the button if it's still needed. True while the tile should keep showing the request
+  bool work(bool light, int key, int reads) {
+    if (want >= 0 && (millis() - since > 6000 || (!pressing() && light == (want == 1)))) {
+      want = -1;
+    }
+    if (want >= 0 && !pressing()) {
+      pressButton(key, reads);
+    }
+    return want >= 0;
+  }
+};
+
+// Following the real panel, a tap presses the button (if LIGHT_CONTROL is on). The tile then follows what
+// the bus shows, and goes back if the press didn't happen.
 struct SaunaLight : Service::LightBulb {
   SpanCharacteristic *on;
   const char *name;
   bool &light;
+  LightRequest request;
 
   SaunaLight(const char *name, bool &light) : Service::LightBulb(), name(name), light(light) {
     new Characteristic::ConfiguredName(name);
@@ -73,12 +103,14 @@ struct SaunaLight : Service::LightBulb {
     if (!sauna.live) {
       light = on->getNewVal();
       Serial.printf("Sauna: %s %s\n", name, light ? "on" : "off");
+    } else {
+      request.ask(on->getNewVal());
     }
     return true;
   }
 
   void loop() override {
-    if (on->getVal() != light) {
+    if (!request.work(light, KEY_EXTERIOR, SHORT_PRESS) && on->getVal() != light) {
       on->setVal(light);
     }
   }
@@ -90,6 +122,7 @@ struct SaunaLight : Service::LightBulb {
 struct SaunaColorLight : Service::LightBulb {
   SpanCharacteristic *on, *hue, *saturation;
   Pixel *led = new Pixel(38);
+  LightRequest request;
 
   SaunaColorLight() : Service::LightBulb() {
     led->set(Pixel::HSV(0, 0, 0));
@@ -101,7 +134,11 @@ struct SaunaColorLight : Service::LightBulb {
 
   boolean update() override {
     if (sauna.live) {
-      return true;  // loop() puts the real state back
+      // On and off only. Picking a color goes back to the real one until we know the panel's colors
+      if (on->updated()) {
+        request.ask(on->getNewVal());
+      }
+      return true;
     }
     sauna.interiorLight = on->getNewVal();
     if (hue->updated()) {
@@ -129,7 +166,8 @@ struct SaunaColorLight : Service::LightBulb {
       lit = now;
       led->set(Pixel::HSV(INTERIOR_HUES[sauna.interiorColor], 100, sauna.interiorLight ? 20 : 0));
     }
-    if (on->getVal() != sauna.interiorLight) {
+    if (!request.work(sauna.interiorLight, KEY_INTERIOR, sauna.interiorLight ? LONG_PRESS : SHORT_PRESS) &&
+        on->getVal() != sauna.interiorLight) {
       on->setVal(sauna.interiorLight);
     }
     // Show the color the panel actually has, not the one that was picked

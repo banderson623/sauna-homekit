@@ -26,6 +26,7 @@ void setup() {
 }
 
 void loop() {
+  checkPress();
   sauna.follow(readBus());
   sauna.simulate();
   homeSpan.poll();

@@ -4,6 +4,11 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- **First control from HomeKit: the exterior light.** The ESP32 answers key reads in the empty panel slot, and the
+  controller acts on it. Every press in the log was answered in full, with none aborted. Only the two light buttons can be sent.
+  - This skipped the bench test in [safety.md](safety.md) #4: Brian chose to try it live, lights only, while standing at the
+    panel. The bench test is still to do before anything beyond lights.
+  - Fixed after the first try: taps within a second of the last were ignored, and one press wasn't counted.
 - **The ESP32 reads the real sauna.** 57°F and 89 min live, display mirroring, HomeKit following, listening through the
   spare connector with the ESP32 on USB. What it took:
   - The SPI slave hardware miscounted the live bus (120-bit frames arrived as ~200 bits), most likely because CLK rises
