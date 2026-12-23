@@ -78,6 +78,13 @@ void SaunaModel::follow(const PanelDecoder &panel) {
     signal = panel.seen;
     Serial.println(signal ? "Panel: signal found, following the real sauna" : "Panel: signal lost");
   }
+  // What the panel's indicators and digits were at each change, for working out states we haven't seen
+  static int leds = -1;
+  int now = panel.seen ? panel.ram[0] : -1;
+  if (now != leds) {
+    leds = now;
+    Serial.printf("Panel: indicators %02X, showing %d and %d\n", now & 0xFF, tempIn(panel.ram), timerIn(panel.ram));
+  }
   live = live || panel.seen;
   if (!live) {
     return;

@@ -8,7 +8,9 @@
 const uint32_t LED_WAIT_MS = 2500;  // HEATING lit 0.7 s after ON/OFF, and went out 0.3 s after
 
 // ON/OFF is one button that steps, so a wrong guess about the state would do the opposite. Hence:
-// starting gets a single press, and stopping presses again if HEATING is lit afterward.
+// stopping presses again if HEATING is lit afterward. Starting gets a second press if the first didn't light it,
+// because from fully off the first one only wakes the panel (the manual). Not when it's already hot: then HEATING may stay
+// dark because the sauna is at its target, and a second press would turn it off.
 void workHeat(const PanelDecoder &panel, uint32_t &startedMs) {
   static int working = -1;
   static int tries = 0;
@@ -41,7 +43,7 @@ void workHeat(const PanelDecoder &panel, uint32_t &startedMs) {
   if (working == 0 && !lit && !panel.sessionOn) {
     sauna.heatWant = -1;
     Serial.println("Sauna: heat is off");
-  } else if (tries >= (working ? 1 : 4)) {
+  } else if (tries >= (working == 0 ? 4 : sauna.currentC < 60 ? 2 : 1)) {
     sauna.heatWant = -1;
     Serial.println(working ? "Sauna: HEATING didn't light, giving up" : "Sauna: HEATING IS STILL ON, turn it off at the panel");
   } else if (pressButton(KEY_ON_OFF, 8)) {

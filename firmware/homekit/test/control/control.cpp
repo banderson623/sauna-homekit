@@ -3,7 +3,7 @@
 #include "SaunaControl.h"
 uint32_t NOW=1000; Ser Serial; PanelDecoder P;
 // pretend control box
-bool on = false, lit = false, hot = false, gone = false, dead = false;
+bool on = false, lit = false, hot = false, gone = false, dead = false, asleep = false;
 int timer = 90, target = 120, onoff = 0;
 uint32_t setAt = 0, setTempAt = 0, minAt = 0, heatedMs = 0;
 // how its held arrows behave
@@ -31,6 +31,7 @@ bool holdButton(int k, int from, int to, int s) { if (!start(k, 600)) return fal
 void releaseHold() { if (watching) { watching = false; upAt = NOW; freeAt = NOW + 40; busyTo = freeAt + 60; } }
 void boxKey(int k) {
   if (dead) return;
+  if (asleep) { if (k == KEY_ON_OFF) asleep = false; return; }
   if (k == KEY_ON_OFF) { on = !on; if (on) minAt = NOW; }
   if (k == KEY_TIME_UP) { if (timer == 90) wrapped++; timer = timer == 90 ? 0 : timer + 1; setAt = NOW; }
   if (k == KEY_TIME_DOWN) { timer = timer ? timer - 1 : 90; setAt = NOW; }
@@ -82,7 +83,7 @@ int main(){wait(5);
  reset();sauna.start();wait(5);hot=true;wait(5);ck("at target: still a session",sauna.sessionOn&&!sauna.heatersOn);sauna.stop();wait(8);ck("off while heaters are cycled off",!on);hot=false;
  reset();P.sessionOn=true;wait(1);sauna.stop();wait(12);ck("off with a wrong guess: ends up off",!on);
  reset();sauna.start();wait(0.3);sauna.stop();wait(12);ck("on then off right away: ends up off",!on);
- reset();dead=true;sauna.start();wait(10);ck("box ignores it: one try, tile goes off",onoff==1&&sauna.heatWant<0&&!sauna.sessionOn);dead=false;
+ reset();dead=true;sauna.start();wait(10);ck("box ignores it: two tries, tile goes off",onoff==2&&sauna.heatWant<0&&!sauna.sessionOn);dead=false;
  reset();sauna.timerGoal=45;uint32_t t=NOW;while(sauna.timerGoal>0&&NOW-t<200000)step();printf("      90 to 45 took %.0f s\n",(NOW-t)/1000.0);wait(8);ck("timer set to 45",timer==45&&sauna.timerMin==45);
  sauna.timerGoal=60;wait(60);ck("timer up to 60",timer==60);
  reset();sauna.start();wait(5);wait(31*60);ck("topped up at 30 min",timer>85&&on);wait(85*60);ck("still on at 1:56",on);wait(6*60);ck("off by about 2 hours",!on);printf("      heat was on %.1f min, %d ON/OFF presses\n",heatedMs/60000.0,onoff);
@@ -90,6 +91,7 @@ int main(){wait(5);
  reset();boxKey(KEY_ON_OFF);wait(5);timer=70;wait(15*60);ck("started at the panel: timer left alone",timer<=56&&on);sauna.stop();wait(8);ck("started at the panel: can be turned off",!on);
  reset();gone=true;wait(5);sauna.start();wait(5);ck("no signal: start is dropped",onoff==0);gone=false;wait(10);ck("and doesn't go out later",!on&&onoff==0);
 
+ reset();asleep=true;sauna.start();wait(12);ck("from fully off: second press starts heat",on&&onoff==2&&sauna.sessionOn&&sauna.startedHere);sauna.stop();wait(8);ck("and it turns off again",!on);
  reset();sauna.start();wait(40);ck("target is 157 after heat on",target==157&&on);sauna.stop();wait(8);
  reset();sauna.start();wait(4);sauna.stop();wait(6);ck("heat off while the target is being set",!on&&!sauna.targetWant);wait(10);
  struct{const char*n;int deb,after,s,f;bool w;}B[]={{"slow repeat",60,800,250,250,false},{"typical",60,800,200,50,false},{"very fast",60,500,100,20,true},{"no repeat",60,0,0,0,false},{"needs a longer press",110,800,200,50,true}};

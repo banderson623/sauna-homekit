@@ -237,7 +237,8 @@ struct PanelDecoder {
     } else if (interiorLight) {
       interiorSteps++;
     } else {
-      interiorLight = true;  // it comes back on in the same color
+      interiorLight = true;
+      interiorSteps = 0;  // it always comes on white
     }
   }
 };
