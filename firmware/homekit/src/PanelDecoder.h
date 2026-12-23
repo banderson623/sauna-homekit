@@ -20,6 +20,8 @@ const uint8_t LED_HEATING = 0x04;
 const int KEY_EXTERIOR = 2 * 8 + 3;
 const int KEY_INTERIOR = 3 * 8 + 0;
 const int KEY_ON_OFF = 4 * 8 + 0;
+const int KEY_TIME_DOWN = 1 * 8 + 0;
+const int KEY_TIME_UP = 1 * 8 + 3;
 
 const uint32_t SETTLE_MS = 1500;      // the panel blinks ~0.5 s on and off while a value is being set
 const uint32_t LONG_PRESS_MS = 1000;  // the interior button held this long means off. A guess, to confirm

@@ -2,6 +2,7 @@
 // its bus is wired up (listen only), and simulates a sauna until then.
 #include "HomeSpan.h"
 #include "SaunaBus.h"
+#include "SaunaControl.h"
 #include "SaunaModel.h"
 #include "SaunaScreen.h"
 #include "SaunaServices.h"
@@ -22,12 +23,15 @@ void setup() {
   new SaunaHeat();
   new SaunaColorLight();
   new SaunaLight("Exterior Light", sauna.exteriorLight);
-  new SaunaReady();  // new services go last: inserting one renumbers the rest and breaks pairing
+  new SaunaReady();
+  new SaunaTimer();  // new services go last: inserting one renumbers the rest and breaks pairing
 }
 
 void loop() {
   checkPress();
-  sauna.follow(readBus());
+  PanelDecoder panel = readBus();
+  sauna.follow(panel);
+  controlSauna(panel);
   sauna.simulate();
   homeSpan.poll();
 }

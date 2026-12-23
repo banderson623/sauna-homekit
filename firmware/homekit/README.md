@@ -1,13 +1,13 @@
 # HomeKit firmware
 
-PlatformIO project for the ESP32-S3 (N8R8). It follows the sauna's panel bus and
-can press its two **light** buttons. Heat, temperature and timer can't be controlled.
+PlatformIO project for the ESP32-S3 (N8R8). It follows the sauna's panel bus
+and controls heat, timer and lights by pressing the panel's buttons electronically.
 Until it hears the bus, HomeKit shows a **simulated** sauna, so everything can be tried on the desk.
 
 | | Bus never heard since boot | Following the panel | Signal lost |
 | --- | --- | --- | --- |
 | Display | "No panel signal", SIMULATED | what the panel shows | "No panel signal" |
-| HomeKit | simulated sauna, controls work | the real sauna; light on/off works, Heat does nothing | off, last temperature |
+| HomeKit | simulated sauna, controls work | the real sauna, controls press its buttons | off, last temperature |
 
 ## Accessory model
 
@@ -37,7 +37,7 @@ and ends the session after 2 hours. Heat always boots **off**, with no restart a
 ## Listening to the panel
 
 [`SaunaBus.h`](src/SaunaBus.h) reads the bus ([protocol](../../docs/protocol.md), [wiring](../../docs/wiring/README.md)).
-GPIO 4–7 are plain inputs, except DIO during a light press (below). An interrupt fires when a strobe goes low, then samples the frame in
+GPIO 4–7 are plain inputs, except DIO during a button press (below). An interrupt fires when a strobe goes low, then samples the frame in
 software. The ESP32's SPI slave hardware looked like the obvious choice, but on the real bus it counted
 extra clock ticks. It listens to both strobes, so it works with them wired either way round.
 Reading blocks core 1 for up to 3 ms per frame, which is why the display runs on core 0.
@@ -60,20 +60,31 @@ Where it can be wrong:
 
 `test/run.sh` replays the real captures through the decoder on the computer and compares with `test/expected.txt`.
 
-## Pressing the light buttons
+## Controlling the sauna
 
-The controller polls a second, empty panel slot. To press a button, `pressButton()` answers those key reads as if
-a panel were there: 5 reads with no button, 8 with the button held (73 for the interior light's long press), 5 with none.
-Then it goes silent again. The real panel keeps working the whole time.
+The controller polls a second, empty panel slot. To press a button, `pressButton()` in [`SaunaBus.h`](src/SaunaBus.h) answers those
+key reads as if a panel were there, then goes silent again. The real panel keeps working the whole time.
+[`SaunaControl.h`](src/SaunaControl.h) decides what to press and checks the panel's display afterward.
 
-- Only the two light buttons are allowed. `LIGHT_CONTROL` in `SaunaBus.h` turns even that off.
-- It first checks that one slot is empty and the other has a panel in it, so the wiring order doesn't matter.
+| Home app | What it does |
+| --- | --- |
+| Heat on | One ON/OFF press, then waits for HEATING to light. No second try |
+| Heat off | One ON/OFF press. Presses again if HEATING is still lit |
+| Timer | Presses Time ▲ or ▼ until the display shows the minutes, about a second per minute |
+| Lights | One press; the interior light goes off with a 1.5 s hold. Colors can't be picked yet |
+
+- **Heat can be turned on from anywhere, with no arming step** ([safety.md](../../docs/safety.md) #5). Nothing checks that the
+  cabin is clear.
+- A session started from the Home app runs 2 hours at most: the timer is set back to 90 at 60, once. One started at the panel is left
+  alone, and the Home app can't add time to it.
+- Nothing is pressed at startup, and a press that can't go out (no signal) is dropped, not saved for later.
+- It checks that one slot is empty and the other has a panel in it, so the wiring order doesn't matter.
 - DIO is open drain and an output only during a press. It lets go at once if the real panel is addressed or the clock stops.
-- Colors can't be picked yet: the tile goes back to the last known one.
-- **The tile shows that a press was sent, not that the light changed**, because lights aren't on the display. After a restart
-  the lights are assumed off, so restart with both lights off.
+- Temp, SET and F/C are never pressed. `PANEL_CONTROL` in `SaunaBus.h` turns all control off.
+- **Light tiles show that a press was sent, not that the light changed**, because lights aren't on the display. After a restart they're
+  assumed off, so restart with both off.
 
-Heat needs a local arming step at the sauna first ([safety.md](../../docs/safety.md) #5).
+`test/run.sh` also runs this logic against a pretend control box.
 
 ## Status screen
 

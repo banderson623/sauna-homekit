@@ -4,7 +4,7 @@
 #include "PanelDecoder.h"
 
 // Listens to the panel's bus (docs/protocol.md) on plain inputs with no pull-ups or pull-downs. It can also
-// press buttons (pressButton, at the bottom), but only when LIGHT_CONTROL is on. Otherwise nothing here
+// press buttons (pressButton, at the bottom), but only when PANEL_CONTROL is on. Otherwise nothing here
 // ever writes to a pin.
 //
 // Read in software on purpose. The level converter's clock rises slowly, and the SPI slave hardware
@@ -16,10 +16,9 @@
 #define BUS_DIO 7
 #endif
 
-// Lets the Home app press the two light buttons. Off until it's been tried with someone at the sauna
-// (docs/safety.md #4).
-#ifndef LIGHT_CONTROL
-#define LIGHT_CONTROL true
+// Lets the Home app press the light, time and ON/OFF buttons. False = listen only
+#ifndef PANEL_CONTROL
+#define PANEL_CONTROL true
 #endif
 
 const uint32_t BUS_TIMEOUT_MS = 2000;      // the display is resent every ~103 ms
@@ -171,21 +170,23 @@ PanelDecoder readBus() {
 
 // True from the start of a press until half a second after it, when its result has been counted
 bool pressBusy = false;
+uint32_t pressGapMs = 500;
 
 bool pressing() {
   return pressBusy;
 }
 
 // Presses a button by answering key reads as a second panel in the empty slot. The real panel keeps working,
-// and its replies are never touched. Only the light buttons are allowed: heat needs local arming first
-// (docs/safety.md #5). Returns false if it won't.
+// and its replies are never touched. Temp, SET and F/C are never pressed. Returns false if it won't.
 bool pressButton(int key, int reads) {
-  if (!LIGHT_CONTROL || (key != KEY_EXTERIOR && key != KEY_INTERIOR) || reads < 1 || reads > 100 || pressBusy) {
+  bool allowed = key == KEY_EXTERIOR || key == KEY_INTERIOR || key == KEY_TIME_UP || key == KEY_TIME_DOWN || key == KEY_ON_OFF;
+  if (!PANEL_CONTROL || !allowed || reads < 1 || reads > 100 || pressBusy) {
     return false;
   }
+  PanelDecoder panel = readBus();
   // Exactly one slot must be empty and the other must have a panel in it, for the last second or so
   int slot = emptyReads[0] >= 50 && answeredReads[1] >= 50 ? 0 : emptyReads[1] >= 50 && answeredReads[0] >= 50 ? 1 : -1;
-  if (slot < 0 || !readBus().seen) {
+  if (slot < 0 || !panel.seen) {
     return false;
   }
   pressBusy = true;
@@ -196,7 +197,11 @@ bool pressButton(int key, int reads) {
   gpio_set_level((gpio_num_t)BUS_DIO, 1);
   gpio_set_direction((gpio_num_t)BUS_DIO, GPIO_MODE_INPUT_OUTPUT_OD);
   gpio_set_pull_mode((gpio_num_t)BUS_DIO, GPIO_FLOATING);
-  Serial.printf("Panel: pressing the %s light button for %d reads\n", key == KEY_EXTERIOR ? "exterior" : "interior", reads);
+  bool time = key == KEY_TIME_UP || key == KEY_TIME_DOWN;
+  pressGapMs = time ? 120 : 500;
+  if (!time) {
+    Serial.printf("Panel: pressing %s for %d reads\n", key == KEY_ON_OFF ? "ON/OFF" : key == KEY_EXTERIOR ? "exterior light" : "interior light", reads);
+  }
   txKey = key;
   return true;
 }
@@ -208,7 +213,7 @@ void checkPress() {
   if (sending != (txKey != 0)) {
     sending = !sending;
     since = millis();
-    if (!sending) {
+    if (!sending && pressGapMs == 500) {
       Serial.printf("Panel: press done, answered %d key reads, %lu aborted so far\n", txCount, (unsigned long)txAborts);
     }
   }
@@ -217,7 +222,7 @@ void checkPress() {
     gpio_set_direction((gpio_num_t)BUS_DIO, GPIO_MODE_INPUT);
     Serial.println("Panel: press timed out");
   }
-  if (!sending && !txKey && pressBusy && millis() - since > 500) {
+  if (!sending && !txKey && pressBusy && millis() - since > pressGapMs) {
     pressBusy = false;
   }
 }

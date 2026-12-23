@@ -7,11 +7,9 @@ const float HEAT_TIME_CONSTANT_S = 300;  // simulated sauna gets ~63% of the way
 
 void SaunaModel::start() {
   if (live) {
-    Serial.println("Sauna: listening only, ignoring start");
-    return;
-  }
-  if (!armed) {
-    Serial.println("Sauna: not armed, ignoring start");
+    if (!sessionOn && !heatersOn) {
+      heatWant = 1;
+    }
     return;
   }
   sessionOn = true;
@@ -22,8 +20,7 @@ void SaunaModel::start() {
 }
 
 // Sets the panel's timer back to 90 at 60, never past MAX_SESSION_MIN in all. A session started
-// at the panel is left alone. On the real sauna this presses Time ▲ (only while armed, #5) and
-// trusts the timer digits the display shows afterward.
+// at the panel is left alone. Simulation only; workSession() does it on the real sauna.
 void SaunaModel::topUpTimer() {
   if (!startedHere || timerMin > TOP_UP_AT_MIN) {
     return;
@@ -35,9 +32,25 @@ void SaunaModel::topUpTimer() {
   }
 }
 
+// While heating, more time is only allowed in a session started from HomeKit, 2 hours in all
+void SaunaModel::setTimer(int minutes) {
+  minutes = constrain(minutes, 1, PANEL_TIMER_MIN);
+  bool running = sessionOn || heatersOn;
+  if (running && minutes > timerMin && (!startedHere || elapsedMin + minutes > MAX_SESSION_MIN)) {
+    Serial.println("Sauna: more time refused, that would go past the limit");
+    return;
+  }
+  if (live) {
+    timerGoal = minutes;
+  } else {
+    timerMin = minutes;
+  }
+}
+
 void SaunaModel::stop() {
   if (live) {
-    Serial.println("Sauna: listening only, ignoring stop");
+    heatWant = 0;
+    timerGoal = -1;
     return;
   }
   sessionOn = false;

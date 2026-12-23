@@ -3,8 +3,8 @@
 #include "PanelDecoder.h"
 
 // Everything HomeKit shows about the sauna. It's simulated until the panel's bus is heard; from then
-// until a restart it only follows the real panel, and commands from the Home app do nothing, because
-// we listen and don't transmit yet (docs/safety.md #4, #7).
+// until a restart it follows the real panel (docs/safety.md #7), and commands from the Home app become
+// button presses (SaunaControl.h).
 struct SaunaModel {
   bool live = false;         // following the real panel, not simulated
 
@@ -21,10 +21,14 @@ struct SaunaModel {
   bool interiorLight = false;
   int interiorColor = 0;     // index into INTERIOR_HUES, the order the panel button steps through
   bool exteriorLight = false;
-  bool armed = true;         // simulated; the real one needs a local arming step
+
+  // Asked for from the Home app and not done yet. -1 = nothing
+  int heatWant = -1;
+  int timerGoal = -1;
 
   void start();
   void stop();
+  void setTimer(int minutes);
   void topUpTimer();  // call each time timerMin changes
   void simulate();  // call every loop()
   void follow(const PanelDecoder &panel);  // call every loop()

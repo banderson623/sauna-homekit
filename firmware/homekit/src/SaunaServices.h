@@ -47,7 +47,7 @@ struct SaunaHeat : Service::HeaterCooler {
   }
 
   void loop() override {
-    if (active->getVal() != sauna.sessionOn) {
+    if (sauna.heatWant < 0 && active->getVal() != sauna.sessionOn) {
       active->setVal(sauna.sessionOn);
     }
     int s = !sauna.sessionOn ? 0 : sauna.heatersOn ? 2 : 1;  // inactive, heating, idle
@@ -86,7 +86,7 @@ struct LightRequest {
   }
 };
 
-// Following the real panel, a tap presses the button (if LIGHT_CONTROL is on). The tile then follows what
+// Following the real panel, a tap presses the button (if PANEL_CONTROL is on). The tile then follows what
 // the bus shows, and goes back if the press didn't happen.
 struct SaunaLight : Service::LightBulb {
   SpanCharacteristic *on;
@@ -194,6 +194,35 @@ struct SaunaReady : Service::OccupancySensor {
     if (ready->getVal() != r) {
       ready->setVal(r);
       Serial.printf("Sauna: %s\n", r ? "ready" : "not ready");
+    }
+  }
+};
+
+// Minutes on the panel's timer, as a Fan's speed because HomeKit has no timer. It always reads on, and turning
+// it off does nothing. Setting it takes about a second per minute of change.
+struct SaunaTimer : Service::Fan {
+  SpanCharacteristic *active, *minutes;
+
+  SaunaTimer() : Service::Fan() {
+    new Characteristic::ConfiguredName("Timer");
+    active = new Characteristic::Active(1);
+    minutes = (new Characteristic::RotationSpeed(0))->setRange(0, PANEL_TIMER_MIN, 1);
+  }
+
+  boolean update() override {
+    if (minutes->updated() && minutes->getNewVal() > 0) {
+      sauna.setTimer(minutes->getNewVal());
+    }
+    return true;
+  }
+
+  void loop() override {
+    if (active->getVal() != 1) {
+      active->setVal(1);
+    }
+    int m = sauna.timerGoal > 0 ? sauna.timerGoal : sauna.timerMin;
+    if (minutes->getVal() != m) {
+      minutes->setVal(m);
     }
   }
 };
