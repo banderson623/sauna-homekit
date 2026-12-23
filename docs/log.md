@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- The display showed noise with only "SIMULATED" readable: it was connecting and dropping every second or two (loose
+  wire), so pictures arrived in part. The firmware now sets it up and redraws every 5 s, at 200 kHz instead of
+  400 kHz. The wire itself still needs fixing.
 - **Listen-only panel firmware.** The ESP32 reads STB b with its SPI slave hardware, the display mirrors the panel, and
   HomeKit follows the real sauna once the bus is heard ([firmware README](../firmware/homekit/README.md#listening-to-the-panel)).
   Tested by replaying captures 4–7 on the computer, and capture 7 on the ESP32 itself (played on spare pins at bus speed):
