@@ -19,7 +19,7 @@ struct SaunaModel {
   bool startedHere = false;  // started from HomeKit, so we may top up the panel's timer
   int elapsedMin = 0;        // minutes since start()
   bool interiorLight = false;
-  int interiorColor = 0;     // index into INTERIOR_HUES, the order the panel button steps through
+  int interiorColor = 0;     // index into INTERIOR
   bool exteriorLight = false;
 
   // Still to do on the real sauna. -1 = nothing
@@ -44,8 +44,33 @@ const int PANEL_TIMER_MIN = 90;
 const int TOP_UP_AT_MIN = 60;
 const int MAX_SESSION_MIN = 120;
 
-// Hues (degrees) of the interior light's colors in button order. A guess until we note the real ones.
-const int INTERIOR_HUES[] = {0, 30, 60, 120, 180, 240, 300};
-const int INTERIOR_COLORS = sizeof(INTERIOR_HUES) / sizeof(INTERIOR_HUES[0]);
+// What the interior light's button steps through, in order, as seen on the real sauna 12/22/26
+struct LightColor {
+  const char *name;
+  int hue;
+  int saturation;
+};
+const LightColor INTERIOR[] = {{"white", 0, 0},     {"red", 0, 100},     {"green", 120, 100},  {"blue", 240, 100},
+                               {"orange", 30, 100}, {"yellow", 60, 100}, {"purple", 280, 100}, {"color cycle", 320, 30}};
+const int INTERIOR_COUNT = 8;
+const int INTERIOR_CYCLE = 7;  // can't be picked in HomeKit. Its tile color is only a stand-in
+
+// The one closest to a color picked in the Home app
+inline int nearestInterior(float hue, float saturation) {
+  if (saturation < 40) {
+    return 0;  // the Home app's warm and cool whites are pale colors
+  }
+  int best = 1;
+  float bestAway = 360;
+  for (int i = 1; i < INTERIOR_CYCLE; i++) {
+    float away = fabs(hue - INTERIOR[i].hue);
+    away = min(away, 360 - away);
+    if (away < bestAway) {
+      best = i;
+      bestAway = away;
+    }
+  }
+  return best;
+}
 
 extern SaunaModel sauna;

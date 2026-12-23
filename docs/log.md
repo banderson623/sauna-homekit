@@ -4,6 +4,9 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 
 ## 12/22/26
 
+- Interior light colors, in button order: **white, red, green, blue, orange, yellow, purple, color cycle**, then white again. The Home
+  app's color picker now steps to the closest one. Flashed, not tried yet. Still to confirm: does it keep its color
+  when turned off and on, or start over at white (`INTERIOR_STARTS_OVER`)?
 - Removed the Timer and Sauna Ready tiles from HomeKit; neither was wanted. The timer is still topped up for 2-hour sessions.
   Both were last in the list, so no re-pair.
 - Starting heat from HomeKit now sets the target to **157°F**. Timer and target use held buttons for big changes and quick taps for

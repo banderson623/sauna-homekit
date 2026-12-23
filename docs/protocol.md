@@ -176,7 +176,7 @@ From the Canadian Spa owner's manual for HY-Y202/204/360/380/350 (2016), pages 1
 - **Target temperature:** 67–158°F / 25–70°C, so the 70°C we saw is the maximum.
 - **Timer:** 0–90 minutes (which explains 90 → 00 on Time ▲). It counts down from the start, before the sauna
   reaches its target. Holding an arrow speeds it up. Values are saved after 5 s without input.
-- **Light C** cycles the interior LED colors. **Light** switches the exterior light on and off.
+- **Light C** cycles the interior LED colors: white, red, green, blue, orange, yellow, purple, color cycle (seen 12/22/26). **Light** switches the exterior light on and off.
 
 ## Messages
 

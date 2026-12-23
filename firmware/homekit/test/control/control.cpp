@@ -100,4 +100,6 @@ int main(){wait(5);
   for(int x:tt){reset();target=x;sauna.start();wait(3);uint32_t t0=NOW;while(sauna.targetWant&&NOW-t0<200000)step();tw=max(tw,(NOW-t0)/1000.0);ok=ok&&target==157&&on;sauna.stop();wait(12);}
   char m[160];snprintf(m,160,"%s: every goal reached (timer worst %.0f s, target worst %.0f s, %d wraps)",b.n,worst,tw,wrapped);ck(m,ok&&!on);}
  ck("the target never showed up as the temperature",falseReady==0);
+ struct{float h,s;const char*n;}K[]={{0,0,"white"},{30,35,"white"},{220,15,"white"},{0,100,"red"},{350,90,"red"},{28,100,"orange"},{55,100,"yellow"},{130,80,"green"},{230,100,"blue"},{275,100,"purple"},{305,90,"purple"}};
+ bool colors=true;for(auto&k:K)colors=colors&&!strcmp(INTERIOR[nearestInterior(k.h,k.s)].name,k.n);ck("picked colors go to the closest one",colors);
  printf(bad?"%d FAILED\n":"ALL PASSED\n",bad);return bad;}

@@ -208,7 +208,8 @@ bool isArrow(int key) {
 
 const int MAX_READS = 600;  // ~12 s
 
-bool pressButton(int key, int reads) {
+// quick: for presses in a row
+bool pressButton(int key, int reads, bool quick = false) {
   bool allowed = key == KEY_EXTERIOR || key == KEY_INTERIOR || key == KEY_ON_OFF || isArrow(key);
   if (!PANEL_CONTROL || !allowed || reads < 1 || reads > MAX_READS || pressBusy) {
     return false;
@@ -228,8 +229,8 @@ bool pressButton(int key, int reads) {
   gpio_set_direction((gpio_num_t)BUS_DIO, GPIO_MODE_INPUT_OUTPUT_OD);
   gpio_set_pull_mode((gpio_num_t)BUS_DIO, GPIO_FLOATING);
   holding = false;
-  txIdle = isArrow(key) ? 2 : 5;
-  pressGapMs = isArrow(key) ? 60 : 500;
+  txIdle = isArrow(key) || quick ? 2 : 5;
+  pressGapMs = isArrow(key) ? 60 : quick ? 300 : 500;
   if (!isArrow(key)) {
     Serial.printf("Panel: pressing %s for %d reads\n", key == KEY_ON_OFF ? "ON/OFF" : key == KEY_EXTERIOR ? "exterior light" : "interior light", reads);
   }

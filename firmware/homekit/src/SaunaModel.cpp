@@ -89,11 +89,11 @@ void SaunaModel::follow(const PanelDecoder &panel) {
   heatersOn = panel.led(LED_HEATING);
   delayedStart = panel.led(LED_PROGRAM);
   sessionOn = panel.sessionOn;
-  if (exteriorLight != panel.exteriorLight || interiorLight != panel.interiorLight || interiorColor != panel.interiorSteps % INTERIOR_COLORS) {
-    Serial.printf("Panel: exterior light %s, interior light %s, color %d\n", panel.exteriorLight ? "on" : "off",
-                  panel.interiorLight ? "on" : "off", panel.interiorSteps % INTERIOR_COLORS);
+  if (exteriorLight != panel.exteriorLight || interiorLight != panel.interiorLight || interiorColor != panel.interiorSteps % INTERIOR_COUNT) {
+    Serial.printf("Panel: exterior light %s, interior light %s, %s\n", panel.exteriorLight ? "on" : "off",
+                  panel.interiorLight ? "on" : "off", INTERIOR[panel.interiorSteps % INTERIOR_COUNT].name);
   }
   exteriorLight = panel.exteriorLight;
   interiorLight = panel.interiorLight;
-  interiorColor = panel.interiorSteps % INTERIOR_COLORS;
+  interiorColor = panel.interiorSteps % INTERIOR_COUNT;
 }

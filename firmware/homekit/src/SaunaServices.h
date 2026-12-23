@@ -116,65 +116,84 @@ struct SaunaLight : Service::LightBulb {
   }
 };
 
-// Interior light: the panel button steps through a fixed set of colors and a long press turns
-// it off, so any color picked in the Home app snaps to the nearest one the panel has.
-// The board's RGB LED (GPIO 38) mirrors it, dimmed.
+// Interior light: a short press steps through INTERIOR and a long press turns it off, so a color picked in the
+// Home app goes to the closest one the light has, passing the ones between. The board's RGB LED (GPIO 38) shows it too.
 struct SaunaColorLight : Service::LightBulb {
   SpanCharacteristic *on, *hue, *saturation;
   Pixel *led = new Pixel(38);
   LightRequest request;
+  int colorWant = -1;
+  int presses = 0;
+  uint32_t pickedMs = 0;
 
   SaunaColorLight() : Service::LightBulb() {
     led->set(Pixel::HSV(0, 0, 0));
     new Characteristic::ConfiguredName("Interior Light");
     on = new Characteristic::On(false);
-    hue = new Characteristic::Hue(INTERIOR_HUES[0]);
-    saturation = new Characteristic::Saturation(100);
+    hue = new Characteristic::Hue(INTERIOR[0].hue);
+    saturation = new Characteristic::Saturation(INTERIOR[0].saturation);
   }
 
   boolean update() override {
-    if (sauna.live) {
-      // On and off only. Picking a color goes back to the real one until we know the panel's colors
-      if (on->updated()) {
-        request.ask(on->getNewVal());
+    bool picked = hue->updated() || saturation->updated();
+    int color = nearestInterior(hue->getNewVal<float>(), saturation->getNewVal<float>());
+    if (!sauna.live) {
+      sauna.interiorLight = on->getNewVal();
+      if (picked) {
+        sauna.interiorColor = color;
       }
       return true;
     }
-    sauna.interiorLight = on->getNewVal();
-    if (hue->updated()) {
-      int best = 0;
-      for (int i = 1; i < INTERIOR_COLORS; i++) {
-        if (hueDistance(INTERIOR_HUES[i]) < hueDistance(INTERIOR_HUES[best])) {
-          best = i;
-        }
-      }
-      sauna.interiorColor = best;
+    if (on->updated()) {
+      request.ask(on->getNewVal());
     }
-    Serial.printf("Sauna: Interior Light %s, color %d\n", sauna.interiorLight ? "on" : "off", sauna.interiorColor);
+    if (picked) {
+      Serial.printf("Sauna: picked %s\n", INTERIOR[color].name);
+      colorWant = color;
+      presses = 0;
+      pickedMs = millis();
+      if (!sauna.interiorLight) {
+        request.ask(true);
+      }
+    }
+    if (on->updated() && !on->getNewVal()) {
+      colorWant = -1;
+    }
     return true;
   }
 
-  int hueDistance(int h) {
-    int d = abs(h - (int)hue->getNewVal<float>());
-    return min(d, 360 - d);
+  // Steps toward the picked color. Waits a moment first, because dragging on the color wheel picks several
+  void stepColor() {
+    if (pressing() || millis() - pickedMs < 600) {
+      return;
+    }
+    if (!sauna.live || !sauna.interiorLight || sauna.interiorColor == colorWant || presses > 12) {
+      colorWant = -1;
+    } else if (pressButton(KEY_INTERIOR, 6, true)) {
+      presses++;
+    }
   }
 
   void loop() override {
     static int lit = 0;
+    const LightColor &color = INTERIOR[sauna.interiorColor];
     int now = sauna.interiorLight ? sauna.interiorColor + 1 : 0;
     if (now != lit) {
       lit = now;
-      led->set(Pixel::HSV(INTERIOR_HUES[sauna.interiorColor], 100, sauna.interiorLight ? 20 : 0));
+      led->set(Pixel::HSV(color.hue, color.saturation, sauna.interiorLight ? 20 : 0));
     }
-    if (!request.work(sauna.interiorLight, KEY_INTERIOR, sauna.interiorLight ? LONG_PRESS : SHORT_PRESS) &&
-        on->getVal() != sauna.interiorLight) {
+    bool switching = request.work(sauna.interiorLight, KEY_INTERIOR, sauna.interiorLight ? LONG_PRESS : SHORT_PRESS);
+    if (!switching && on->getVal() != sauna.interiorLight) {
       on->setVal(sauna.interiorLight);
     }
-    // Show the color the panel actually has, not the one that was picked
-    int h = INTERIOR_HUES[sauna.interiorColor];
-    if ((int)hue->getVal<float>() != h || saturation->getVal<float>() != 100) {
-      hue->setVal(h);
-      saturation->setVal(100);
+    if (colorWant >= 0) {
+      if (!switching) {
+        stepColor();
+      }
+    } else if ((int)hue->getVal<float>() != color.hue || (int)saturation->getVal<float>() != color.saturation) {
+      // Show the color the light has, not the one that was picked
+      hue->setVal(color.hue);
+      saturation->setVal(color.saturation);
     }
   }
 };

@@ -19,7 +19,7 @@ target to set.
 | --- | --- | --- |
 | Temperature | `TemperatureSensor` | Current temperature only. A Thermostat would offer a target, and we don't want one. |
 | Heat | `HeaterCooler` | The panel's "IR panels on" button. Heat mode only, no target. A `Switch` would land under "Other"; this puts it under Climate. Shows Heating while the panel's HEATING LED is lit and Idle while it cycles off at the target. A session lasts until Heat is turned off, 2 hours at most. |
-| Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked snaps to the nearest panel color. The palette in `SaunaModel.h` is a guess. The board's RGB LED (GPIO 38; 48 on some boards) shows the same color. |
+| Interior Light | `LightBulb` with hue | The panel button steps through colors and a long press turns it off. Any color picked goes to the closest one the light has (`INTERIOR` in `SaunaModel.h`). The board's RGB LED (GPIO 38; 48 on some boards) shows the same color. |
 | Exterior Light | `LightBulb` | On/off. |
 
 **No timer tile.** A session runs until Heat is turned off or the panel's own timer reaches 00. The
@@ -70,7 +70,8 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
 | Heat on | One ON/OFF press, then waits for HEATING to light. No second try. Then sets the target to **157°F** (`TARGET_F`) |
 | Heat off | One ON/OFF press. Presses again if HEATING is still lit |
 | (no tile) Timer top-up | Holds Time ▲ or ▼ for a change of 12 minutes or more and lets go early ([`ButtonHold.h`](src/ButtonHold.h)), then taps, then checks the display and corrects |
-| Lights | One press; the interior light goes off with a 1.5 s hold. Colors can't be picked yet |
+| Lights | One press; the interior light goes off with a 1.5 s hold |
+| Interior Light color | Short presses until it reaches the closest color the light has, passing the ones between: white, red, green, blue, orange, yellow, purple, then a color cycle that can't be picked from HomeKit |
 
 - **Heat can be turned on from anywhere, with no arming step** ([safety.md](../../docs/safety.md) #5). Nothing checks that the
   cabin is clear.
@@ -83,7 +84,7 @@ key reads as if a panel were there, then goes silent again. The real panel keeps
   any Temp press.
 - SET and F/C are never pressed. `PANEL_CONTROL` in `SaunaBus.h` turns all control off.
 - **Light tiles show that a press was sent, not that the light changed**, because lights aren't on the display. After a restart they're
-  assumed off, so restart with both off.
+  assumed off and the interior light at white. Holding the interior button at the panel until it's off gets on/off back in step.
 
 `test/run.sh` also runs this logic against a pretend control box.
 
