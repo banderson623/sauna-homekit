@@ -5,7 +5,7 @@ Newest first. Note what was tried, what was seen, and links to captures or photo
 ## 12/22/26
 
 - **Heat and timer control from HomeKit** through the empty panel slot. Logic tested against a pretend control box
-  (`firmware/homekit/test/control`), which caught a bug where on-then-off left the heat running. Flashed; not tried on the sauna yet.
+  (`firmware/homekit/test/control`), which caught a bug where on-then-off left the heat running. **Heat on and off confirmed on the real sauna.**
   Brian waived the arming step ([safety.md](safety.md) #5). No bench test of the electrical side beyond the live light presses.
 - **First control from HomeKit: the exterior light.** The ESP32 answers key reads in the empty panel slot, and the
   controller acts on it. Every press in the log was answered in full, with none aborted. Only the two light buttons can be sent.
